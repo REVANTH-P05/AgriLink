@@ -17,61 +17,75 @@ import java.util.*;
 @CrossOrigin(origins = "*") // Allow frontend requests from any origin
 public class ApiController {
 
-    @Autowired private ProfileRepository profileRepository;
-    @Autowired private ProductRepository productRepository;
-    @Autowired private ProductCategoryRepository productCategoryRepository;
-    @Autowired private EquipmentRepository equipmentRepository;
-    @Autowired private EquipmentCategoryRepository equipmentCategoryRepository;
-    @Autowired private BookingRepository bookingRepository;
-    @Autowired private ResourceRepository resourceRepository;
-    @Autowired private ResourceCategoryRepository resourceCategoryRepository;
-    @Autowired private PostRepository postRepository;
-    @Autowired private CommentRepository commentRepository;
-    @Autowired private OrderRepository orderRepository;
-    @Autowired private OrderItemRepository orderItemRepository;
+    @Autowired
+    private ProfileRepository profileRepository;
+    @Autowired
+    private ProductRepository productRepository;
+    @Autowired
+    private ProductCategoryRepository productCategoryRepository;
+    @Autowired
+    private EquipmentRepository equipmentRepository;
+    @Autowired
+    private EquipmentCategoryRepository equipmentCategoryRepository;
+    @Autowired
+    private BookingRepository bookingRepository;
+    @Autowired
+    private ResourceRepository resourceRepository;
+    @Autowired
+    private ResourceCategoryRepository resourceCategoryRepository;
+    @Autowired
+    private PostRepository postRepository;
+    @Autowired
+    private CommentRepository commentRepository;
+    @Autowired
+    private OrderRepository orderRepository;
+    @Autowired
+    private OrderItemRepository orderItemRepository;
 
     // Seed default categories and sample listings on application startup
     @PostConstruct
     public void seedDatabase() {
         if (productCategoryRepository.count() == 0) {
-            productCategoryRepository.save(new ProductCategory("Vegetables", "Fresh green leafy vegetables, tubers, and roots"));
+            productCategoryRepository
+                    .save(new ProductCategory("Vegetables", "Fresh green leafy vegetables, tubers, and roots"));
             productCategoryRepository.save(new ProductCategory("Fruits", "Seasonal and local fresh fruits"));
             productCategoryRepository.save(new ProductCategory("Grains & Cereals", "Wheat, rice, barley, and maize"));
-            productCategoryRepository.save(new ProductCategory("Dairy & Poultry", "Farm fresh milk, cheese, eggs, and poultry"));
+            productCategoryRepository
+                    .save(new ProductCategory("Dairy & Poultry", "Farm fresh milk, cheese, eggs, and poultry"));
         }
 
         if (equipmentCategoryRepository.count() == 0) {
             equipmentCategoryRepository.save(new EquipmentCategory("Tractors", "Heavy tractors and motor implements"));
-            equipmentCategoryRepository.save(new EquipmentCategory("Harvesting", "Harvesters, threshers, and combiners"));
-            equipmentCategoryRepository.save(new EquipmentCategory("Irrigation Tools", "Pumps, pipes, and sprinkler accessories"));
-            equipmentCategoryRepository.save(new EquipmentCategory("Hand Tools", "Spades, shovels, rakes, and manual plows"));
+            equipmentCategoryRepository
+                    .save(new EquipmentCategory("Harvesting", "Harvesters, threshers, and combiners"));
+            equipmentCategoryRepository
+                    .save(new EquipmentCategory("Irrigation Tools", "Pumps, pipes, and sprinkler accessories"));
+            equipmentCategoryRepository
+                    .save(new EquipmentCategory("Hand Tools", "Spades, shovels, rakes, and manual plows"));
         }
 
         if (resourceCategoryRepository.count() == 0) {
             resourceCategoryRepository.save(new ResourceCategory("Seeds", "Excess crop seeds for sowing"));
-            resourceCategoryRepository.save(new ResourceCategory("Fertilizers", "Organic compost or manure excess stock"));
+            resourceCategoryRepository
+                    .save(new ResourceCategory("Fertilizers", "Organic compost or manure excess stock"));
             resourceCategoryRepository.save(new ResourceCategory("Animal Feed", "Hay, grains, and dry feeds"));
-            resourceCategoryRepository.save(new ResourceCategory("Farming Advice", "Books, manuals, or training guidelines"));
+            resourceCategoryRepository
+                    .save(new ResourceCategory("Farming Advice", "Books, manuals, or training guidelines"));
         }
 
         // Create a default admin user if none exists
         UUID adminId = UUID.fromString("00000000-0000-0000-0000-000000000000");
         if (!profileRepository.existsById(adminId)) {
-            Profile admin = new Profile(adminId, "AgriLink Admin", "ADMIN", "Central", "District 1", "City Center", "Admin Office", "000-000-0000", "admin123");
+            Profile admin = new Profile(adminId, "AgriLink Admin", "ADMIN", "Central", "District 1", "City Center",
+                    "Admin Office", "6381717884", "revanth123");
             profileRepository.save(admin);
-        }
-
-        // Create a default buyer user for initial demo
-        UUID buyerId = UUID.fromString("22222222-2222-2222-2222-222222222222");
-        if (!profileRepository.existsById(buyerId)) {
-            Profile buyer = new Profile(buyerId, "Gopal Sharma", "BUYER", "South Region", "Bhaktapur", "Thimi", "Gopal Niwas, Ward 2", "9840001111", "gopal123");
-            profileRepository.save(buyer);
         }
 
         // Create a default farmer user for initial demo
         UUID farmerId = UUID.fromString("11111111-1111-1111-1111-111111111111");
         if (!profileRepository.existsById(farmerId)) {
-            Profile farmer = new Profile(farmerId, "Rajesh Kumar", "FARMER", "North Region", "Lalitpur", "Godawari", "Saraswati Farm, Ward 4", "9841234567", "rajesh123");
+            Profile farmer = new Profile(farmerId, "Rajesh Kumar", "FARMER", "North Region", "Lalitpur", "Godawari",
+                    "Saraswati Farm, Ward 4", "9841234567", "rajesh123");
             profileRepository.save(farmer);
 
             // Seed sample products with realistic Rupee prices
@@ -112,7 +126,8 @@ public class ApiController {
             Post post = new Post();
             post.setUserId(farmerId);
             post.setTitle("Best organic fertilizer for tomato farming?");
-            post.setContent("Hello fellow farmers, I am expanding my tomato crop this season and looking to go 100% organic. Which composting techniques or animal manure blends have given you the best yields? Appreciate any tips!");
+            post.setContent(
+                    "Hello fellow farmers, I am expanding my tomato crop this season and looking to go 100% organic. Which composting techniques or animal manure blends have given you the best yields? Appreciate any tips!");
             post.setCategory("Crop Advice");
             post.setLikesCount(3);
             post = postRepository.save(post);
@@ -120,14 +135,16 @@ public class ApiController {
             Comment comment = new Comment();
             comment.setPostId(post.getId());
             comment.setUserId(adminId);
-            comment.setContent("Welcome Rajesh! Vermicomposting combined with well-rotted chicken manure works wonders for tomatoes. They need high nitrogen in early growth, followed by potassium during fruit set.");
+            comment.setContent(
+                    "Welcome Rajesh! Vermicomposting combined with well-rotted chicken manure works wonders for tomatoes. They need high nitrogen in early growth, followed by potassium during fruit set.");
             commentRepository.save(comment);
         }
 
         // Create a second farmer user for initial demo
         UUID farmer2Id = UUID.fromString("33333333-3333-3333-3333-333333333333");
         if (!profileRepository.existsById(farmer2Id)) {
-            Profile farmer2 = new Profile(farmer2Id, "Ramesh Singh", "FARMER", "East Region", "Jhapa", "Birtamod", "Singh Farms, Ward 1", "9841112222", "ramesh123");
+            Profile farmer2 = new Profile(farmer2Id, "Ramesh Singh", "FARMER", "East Region", "Jhapa", "Birtamod",
+                    "Singh Farms, Ward 1", "9841112222", "ramesh123");
             profileRepository.save(farmer2);
 
             // Seed sample products under Ramesh
@@ -165,7 +182,8 @@ public class ApiController {
             String password = payload.get("password");
 
             UUID userId = UUID.randomUUID(); // Mock user ID (in Supabase this maps to auth.uid())
-            Profile profile = new Profile(userId, fullName, role, region, district, municipality, addressDetails, phone, password);
+            Profile profile = new Profile(userId, fullName, role, region, district, municipality, addressDetails, phone,
+                    password);
             Profile saved = profileRepository.save(profile);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
@@ -177,7 +195,7 @@ public class ApiController {
     public ResponseEntity<?> login(@RequestBody Map<String, String> payload) {
         String phone = payload.get("phone");
         String password = payload.get("password");
-        
+
         List<Profile> profiles = profileRepository.findAll();
         for (Profile p : profiles) {
             if (p.getPhone().equals(phone)) {
@@ -188,10 +206,11 @@ public class ApiController {
                 }
             }
         }
-        
+
         // Fallback for Rajesh
         if (phone != null && phone.contains("98412")) {
-            Optional<Profile> rajeshOpt = profileRepository.findById(UUID.fromString("11111111-1111-1111-1111-111111111111"));
+            Optional<Profile> rajeshOpt = profileRepository
+                    .findById(UUID.fromString("11111111-1111-1111-1111-111111111111"));
             if (rajeshOpt.isPresent()) {
                 Profile rajesh = rajeshOpt.get();
                 if (rajesh.getPassword().equals(password)) {
@@ -201,7 +220,7 @@ public class ApiController {
                 }
             }
         }
-        
+
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not registered. Please sign up.");
     }
 
@@ -309,7 +328,8 @@ public class ApiController {
         if (eqOpt.isPresent()) {
             Equipment eq = eqOpt.get();
             long days = java.time.temporal.ChronoUnit.DAYS.between(booking.getStartDate(), booking.getEndDate());
-            if (days <= 0) days = 1;
+            if (days <= 0)
+                days = 1;
             booking.setTotalAmount(eq.getRentalPricePerDay().multiply(BigDecimal.valueOf(days)));
         } else {
             booking.setTotalAmount(BigDecimal.ZERO);
@@ -337,7 +357,8 @@ public class ApiController {
     }
 
     @PostMapping("/equipment/bookings/{bookingId}/status")
-    public ResponseEntity<Booking> updateBookingStatus(@PathVariable UUID bookingId, @RequestBody Map<String, String> payload) {
+    public ResponseEntity<Booking> updateBookingStatus(@PathVariable UUID bookingId,
+            @RequestBody Map<String, String> payload) {
         String status = payload.get("status");
         return bookingRepository.findById(bookingId).map(b -> {
             b.setStatus(status);
@@ -381,7 +402,8 @@ public class ApiController {
     }
 
     @PostMapping("/resources/{resourceId}/request")
-    public ResponseEntity<Resource> requestResource(@PathVariable UUID resourceId, @RequestBody Map<String, String> payload) {
+    public ResponseEntity<Resource> requestResource(@PathVariable UUID resourceId,
+            @RequestBody Map<String, String> payload) {
         UUID requesterId = UUID.fromString(payload.get("requesterId"));
         return resourceRepository.findById(resourceId).map(r -> {
             r.setStatus("PENDING");
@@ -391,7 +413,8 @@ public class ApiController {
     }
 
     @PostMapping("/resources/{resourceId}/status")
-    public ResponseEntity<Resource> updateResourceStatus(@PathVariable UUID resourceId, @RequestBody Map<String, String> payload) {
+    public ResponseEntity<Resource> updateResourceStatus(@PathVariable UUID resourceId,
+            @RequestBody Map<String, String> payload) {
         String status = payload.get("status");
         return resourceRepository.findById(resourceId).map(r -> {
             r.setStatus(status);
@@ -541,7 +564,8 @@ public class ApiController {
     }
 
     @PostMapping("/orders/{orderId}/status")
-    public ResponseEntity<Order> updateOrderStatus(@PathVariable UUID orderId, @RequestBody Map<String, String> payload) {
+    public ResponseEntity<Order> updateOrderStatus(@PathVariable UUID orderId,
+            @RequestBody Map<String, String> payload) {
         String status = payload.get("status");
         return orderRepository.findById(orderId).map(o -> {
             o.setStatus(status);
@@ -560,10 +584,14 @@ public class ApiController {
             if (!"PENDING".equalsIgnoreCase(o.getStatus())) {
                 return ResponseEntity.badRequest().body("Cannot update address of non-pending orders.");
             }
-            if (newAddress != null) o.setDeliveryAddress(newAddress);
-            if (newRegion != null) o.setDeliveryRegion(newRegion);
-            if (newDistrict != null) o.setDeliveryDistrict(newDistrict);
-            if (newMunicipality != null) o.setDeliveryMunicipality(newMunicipality);
+            if (newAddress != null)
+                o.setDeliveryAddress(newAddress);
+            if (newRegion != null)
+                o.setDeliveryRegion(newRegion);
+            if (newDistrict != null)
+                o.setDeliveryDistrict(newDistrict);
+            if (newMunicipality != null)
+                o.setDeliveryMunicipality(newMunicipality);
             return ResponseEntity.ok(orderRepository.save(o));
         }).orElse(ResponseEntity.notFound().build());
     }
@@ -690,7 +718,7 @@ public class ApiController {
         Map<String, Object> stats = new HashMap<>();
         long products = productRepository.findByFarmerId(farmerId).size();
         long equipment = equipmentRepository.findByFarmerId(farmerId).size();
-        
+
         List<Booking> farmerBookings = new ArrayList<>();
         long pendingBookings = 0;
         for (Booking b : bookingRepository.findAll()) {
