@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.*;
 
 @RestController
@@ -44,6 +43,7 @@ public class ApiController {
 
     // Seed default categories and sample listings on application startup
     @PostConstruct
+    @SuppressWarnings("null")
     public void seedDatabase() {
         if (productCategoryRepository.count() == 0) {
             productCategoryRepository
@@ -168,7 +168,6 @@ public class ApiController {
     @PostMapping("/auth/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> payload) {
         try {
-            String email = payload.get("email");
             String fullName = payload.get("fullName");
             String role = payload.get("role");
             if (role == null || (!role.equalsIgnoreCase("ADMIN") && !role.equalsIgnoreCase("FARMER"))) {
@@ -192,6 +191,7 @@ public class ApiController {
     }
 
     @PostMapping("/auth/login")
+    @SuppressWarnings("null")
     public ResponseEntity<?> login(@RequestBody Map<String, String> payload) {
         String phone = payload.get("phone");
         String password = payload.get("password");
@@ -225,6 +225,7 @@ public class ApiController {
     }
 
     @GetMapping("/profiles/{id}")
+    @SuppressWarnings("null")
     public ResponseEntity<Profile> getProfile(@PathVariable UUID id) {
         return profileRepository.findById(id)
                 .map(ResponseEntity::ok)
@@ -232,6 +233,7 @@ public class ApiController {
     }
 
     @PutMapping("/profiles")
+    @SuppressWarnings("null")
     public ResponseEntity<Profile> updateProfile(@RequestBody Profile profile) {
         if (!profileRepository.existsById(profile.getId())) {
             return ResponseEntity.notFound().build();
@@ -260,6 +262,7 @@ public class ApiController {
     }
 
     @PutMapping("/products/{id}")
+    @SuppressWarnings("null")
     public ResponseEntity<Product> updateProduct(@PathVariable UUID id, @RequestBody Product productDetails) {
         return productRepository.findById(id).map(p -> {
             p.setTitle(productDetails.getTitle());
@@ -275,6 +278,7 @@ public class ApiController {
     }
 
     @PostMapping("/products/{id}/toggle-stock")
+    @SuppressWarnings("null")
     public ResponseEntity<Product> toggleProductStock(@PathVariable UUID id) {
         return productRepository.findById(id).map(p -> {
             if ("AVAILABLE".equalsIgnoreCase(p.getStatus())) {
@@ -291,6 +295,7 @@ public class ApiController {
     }
 
     @DeleteMapping("/products/{id}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> deleteProduct(@PathVariable UUID id) {
         return productRepository.findById(id).map(p -> {
             productRepository.delete(p);
@@ -319,6 +324,7 @@ public class ApiController {
     }
 
     @PostMapping("/equipment/book")
+    @SuppressWarnings("null")
     public ResponseEntity<Booking> bookEquipment(@RequestBody Booking booking) {
         booking.setId(UUID.randomUUID());
         booking.setStatus("PENDING");
@@ -344,6 +350,7 @@ public class ApiController {
     }
 
     @GetMapping("/equipment/bookings/farmer/{farmerId}")
+    @SuppressWarnings("null")
     public ResponseEntity<List<Booking>> getFarmerBookings(@PathVariable UUID farmerId) {
         List<Booking> allBookings = bookingRepository.findAll();
         List<Booking> farmerBookings = new ArrayList<>();
@@ -357,6 +364,7 @@ public class ApiController {
     }
 
     @PostMapping("/equipment/bookings/{bookingId}/status")
+    @SuppressWarnings("null")
     public ResponseEntity<Booking> updateBookingStatus(@PathVariable UUID bookingId,
             @RequestBody Map<String, String> payload) {
         String status = payload.get("status");
@@ -402,6 +410,7 @@ public class ApiController {
     }
 
     @PostMapping("/resources/{resourceId}/request")
+    @SuppressWarnings("null")
     public ResponseEntity<Resource> requestResource(@PathVariable UUID resourceId,
             @RequestBody Map<String, String> payload) {
         UUID requesterId = UUID.fromString(payload.get("requesterId"));
@@ -413,6 +422,7 @@ public class ApiController {
     }
 
     @PostMapping("/resources/{resourceId}/status")
+    @SuppressWarnings("null")
     public ResponseEntity<Resource> updateResourceStatus(@PathVariable UUID resourceId,
             @RequestBody Map<String, String> payload) {
         String status = payload.get("status");
@@ -442,6 +452,7 @@ public class ApiController {
     // -----------------
 
     @PostMapping("/orders")
+    @SuppressWarnings({ "null", "unchecked" })
     public ResponseEntity<?> placeOrder(@RequestBody Map<String, Object> payload) {
         try {
             UUID buyerId = UUID.fromString((String) payload.get("buyerId"));
@@ -522,6 +533,7 @@ public class ApiController {
     }
 
     @GetMapping("/orders/farmer/{farmerId}")
+    @SuppressWarnings("null")
     public ResponseEntity<List<Map<String, Object>>> getFarmerOrders(@PathVariable UUID farmerId) {
         List<Order> allOrders = orderRepository.findAll();
         List<Map<String, Object>> farmerOrders = new ArrayList<>();
@@ -564,6 +576,7 @@ public class ApiController {
     }
 
     @PostMapping("/orders/{orderId}/status")
+    @SuppressWarnings("null")
     public ResponseEntity<Order> updateOrderStatus(@PathVariable UUID orderId,
             @RequestBody Map<String, String> payload) {
         String status = payload.get("status");
@@ -574,6 +587,7 @@ public class ApiController {
     }
 
     @PutMapping("/orders/{orderId}/address")
+    @SuppressWarnings("null")
     public ResponseEntity<?> updateOrderAddress(@PathVariable UUID orderId, @RequestBody Map<String, String> payload) {
         String newAddress = payload.get("deliveryAddress");
         String newRegion = payload.get("deliveryRegion");
@@ -606,6 +620,7 @@ public class ApiController {
     }
 
     @DeleteMapping("/admin/users/{userId}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> deleteUser(@PathVariable UUID userId) {
         return profileRepository.findById(userId).map(u -> {
             profileRepository.delete(u);
@@ -614,6 +629,7 @@ public class ApiController {
     }
 
     @DeleteMapping("/admin/products/{productId}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> deleteProductAdmin(@PathVariable UUID productId) {
         return productRepository.findById(productId).map(p -> {
             productRepository.delete(p);
@@ -622,6 +638,7 @@ public class ApiController {
     }
 
     @DeleteMapping("/admin/equipment/{eqId}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> deleteEquipmentAdmin(@PathVariable UUID eqId) {
         return equipmentRepository.findById(eqId).map(e -> {
             equipmentRepository.delete(e);
@@ -630,6 +647,7 @@ public class ApiController {
     }
 
     @DeleteMapping("/admin/resources/{resId}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> deleteResourceAdmin(@PathVariable UUID resId) {
         return resourceRepository.findById(resId).map(r -> {
             resourceRepository.delete(r);
@@ -638,6 +656,7 @@ public class ApiController {
     }
 
     @DeleteMapping("/admin/posts/{postId}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> deletePostAdmin(@PathVariable UUID postId) {
         return postRepository.findById(postId).map(p -> {
             postRepository.delete(p);
@@ -656,6 +675,7 @@ public class ApiController {
     }
 
     @DeleteMapping("/admin/orders/{orderId}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> deleteOrderAdmin(@PathVariable UUID orderId) {
         return orderRepository.findById(orderId).map(o -> {
             orderRepository.delete(o);
@@ -664,6 +684,7 @@ public class ApiController {
     }
 
     @DeleteMapping("/admin/bookings/{bookingId}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> deleteBookingAdmin(@PathVariable UUID bookingId) {
         return bookingRepository.findById(bookingId).map(b -> {
             bookingRepository.delete(b);
@@ -702,6 +723,7 @@ public class ApiController {
     }
 
     @PostMapping("/posts/{postId}/like")
+    @SuppressWarnings("null")
     public ResponseEntity<Post> likePost(@PathVariable UUID postId) {
         return postRepository.findById(postId).map(p -> {
             p.setLikesCount(p.getLikesCount() + 1);
@@ -714,6 +736,7 @@ public class ApiController {
     // -----------------
 
     @GetMapping("/dashboard/farmer/{farmerId}")
+    @SuppressWarnings("null")
     public ResponseEntity<?> getFarmerDashboard(@PathVariable UUID farmerId) {
         Map<String, Object> stats = new HashMap<>();
         long products = productRepository.findByFarmerId(farmerId).size();
