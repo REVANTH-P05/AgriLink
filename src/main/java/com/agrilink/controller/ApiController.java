@@ -61,19 +61,26 @@ public class ApiController {
             profileRepository.save(admin);
         }
 
+        // Create a default buyer user for initial demo
+        UUID buyerId = UUID.fromString("22222222-2222-2222-2222-222222222222");
+        if (!profileRepository.existsById(buyerId)) {
+            Profile buyer = new Profile(buyerId, "Gopal Sharma", "BUYER", "South Region", "Bhaktapur", "Thimi", "Gopal Niwas, Ward 2", "9840001111", "gopal123");
+            profileRepository.save(buyer);
+        }
+
         // Create a default farmer user for initial demo
         UUID farmerId = UUID.fromString("11111111-1111-1111-1111-111111111111");
         if (!profileRepository.existsById(farmerId)) {
             Profile farmer = new Profile(farmerId, "Rajesh Kumar", "FARMER", "North Region", "Lalitpur", "Godawari", "Saraswati Farm, Ward 4", "9841234567", "rajesh123");
             profileRepository.save(farmer);
 
-            // Seed sample products
+            // Seed sample products with realistic Rupee prices
             Product p1 = new Product();
             p1.setFarmerId(farmerId);
             p1.setCategoryId(1); // Vegetables
             p1.setTitle("Organic Red Potatoes");
             p1.setDescription("Freshly dug sweet red potatoes. Clean and sorted. Minimum order 50kg.");
-            p1.setPricePerUnit(BigDecimal.valueOf(1.20));
+            p1.setPricePerUnit(BigDecimal.valueOf(35.00));
             p1.setUnit("KG");
             p1.setQuantityAvailable(BigDecimal.valueOf(1500));
             p1.setImageUrl("https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500&q=80");
@@ -84,19 +91,19 @@ public class ApiController {
             p2.setCategoryId(3); // Grains & Cereals
             p2.setTitle("Premium Basmati Rice");
             p2.setDescription("Long grain aromatic basmati rice, aged 1 year. Packaging in 25kg bags.");
-            p2.setPricePerUnit(BigDecimal.valueOf(2.50));
+            p2.setPricePerUnit(BigDecimal.valueOf(95.00));
             p2.setUnit("KG");
             p2.setQuantityAvailable(BigDecimal.valueOf(5000));
             p2.setImageUrl("https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&q=80");
             productRepository.save(p2);
 
-            // Seed sample equipment
+            // Seed sample equipment with realistic Rupee rental rate
             Equipment eq1 = new Equipment();
             eq1.setFarmerId(farmerId);
             eq1.setCategoryId(1); // Tractors
             eq1.setName("John Deere Tractor 5050D");
             eq1.setDescription("50 HP tractor in excellent condition. Available with driver option for local farms.");
-            eq1.setRentalPricePerDay(BigDecimal.valueOf(45.00));
+            eq1.setRentalPricePerDay(BigDecimal.valueOf(1800.00));
             eq1.setImageUrl("https://images.unsplash.com/photo-1592919505780-303950717480?w=500&q=80");
             eq1.setIsAvailable(true);
             equipmentRepository.save(eq1);
@@ -115,6 +122,25 @@ public class ApiController {
             comment.setUserId(adminId);
             comment.setContent("Welcome Rajesh! Vermicomposting combined with well-rotted chicken manure works wonders for tomatoes. They need high nitrogen in early growth, followed by potassium during fruit set.");
             commentRepository.save(comment);
+        }
+
+        // Create a second farmer user for initial demo
+        UUID farmer2Id = UUID.fromString("33333333-3333-3333-3333-333333333333");
+        if (!profileRepository.existsById(farmer2Id)) {
+            Profile farmer2 = new Profile(farmer2Id, "Ramesh Singh", "FARMER", "East Region", "Jhapa", "Birtamod", "Singh Farms, Ward 1", "9841112222", "ramesh123");
+            profileRepository.save(farmer2);
+
+            // Seed sample products under Ramesh
+            Product p3 = new Product();
+            p3.setFarmerId(farmer2Id);
+            p3.setCategoryId(2); // Fruits
+            p3.setTitle("Fresh Kashmiri Apples");
+            p3.setDescription("Crisp and sweet apples, straight from Kashmiri orchards. Packed in boxes of 10kg.");
+            p3.setPricePerUnit(BigDecimal.valueOf(140.00));
+            p3.setUnit("KG");
+            p3.setQuantityAvailable(BigDecimal.valueOf(800));
+            p3.setImageUrl("https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?w=500&q=80");
+            productRepository.save(p3);
         }
     }
 
@@ -148,11 +174,15 @@ public class ApiController {
     public ResponseEntity<?> login(@RequestBody Map<String, String> payload) {
         String phone = payload.get("phone");
         String password = payload.get("password");
+        String role = payload.get("role");
         
         List<Profile> profiles = profileRepository.findAll();
         for (Profile p : profiles) {
             if (p.getPhone().equals(phone)) {
                 if (p.getPassword().equals(password)) {
+                    if (role != null && !p.getRole().equalsIgnoreCase(role)) {
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Incorrect role selected for this account.");
+                    }
                     return ResponseEntity.ok(p);
                 } else {
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect password. Please try again.");
@@ -166,6 +196,9 @@ public class ApiController {
             if (rajeshOpt.isPresent()) {
                 Profile rajesh = rajeshOpt.get();
                 if (rajesh.getPassword().equals(password)) {
+                    if (role != null && !rajesh.getRole().equalsIgnoreCase(role)) {
+                        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Incorrect role selected for this account.");
+                    }
                     return ResponseEntity.ok(rajesh);
                 } else {
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect password. Please try again.");
@@ -222,6 +255,22 @@ public class ApiController {
             p.setCategoryId(productDetails.getCategoryId());
             p.setStatus(productDetails.getStatus());
             p.setImageUrl(productDetails.getImageUrl());
+            return ResponseEntity.ok(productRepository.save(p));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/products/{id}/toggle-stock")
+    public ResponseEntity<Product> toggleProductStock(@PathVariable UUID id) {
+        return productRepository.findById(id).map(p -> {
+            if ("AVAILABLE".equalsIgnoreCase(p.getStatus())) {
+                p.setStatus("SOLD_OUT");
+            } else {
+                p.setStatus("AVAILABLE");
+                // Reset quantity to 100 if it was 0 when marking back in stock
+                if (p.getQuantityAvailable().compareTo(BigDecimal.ZERO) == 0) {
+                    p.setQuantityAvailable(BigDecimal.valueOf(100));
+                }
+            }
             return ResponseEntity.ok(productRepository.save(p));
         }).orElse(ResponseEntity.notFound().build());
     }

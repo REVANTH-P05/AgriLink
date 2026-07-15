@@ -643,13 +643,21 @@
             <div class="auth-form active" id="loginFormSection">
                 <form onsubmit="handleLoginSubmit(event)">
                     <div class="form-group">
+                        <label><i class="fa-solid fa-users-gear"></i> Select Login Role</label>
+                        <select id="loginRole" required>
+                            <option value="FARMER">Farmer (Seller)</option>
+                            <option value="BUYER">Buyer (Consumer/Renter)</option>
+                            <option value="ADMIN">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label><i class="fa-solid fa-phone"></i> Registered Mobile Phone Number</label>
                         <input type="text" id="loginPhone" placeholder="e.g. 9841234567" required>
                     </div>
                     <div class="form-group">
                         <label><i class="fa-solid fa-lock"></i> Password</label>
                         <input type="password" id="loginPassword" placeholder="Enter password" required>
-                        <p style="font-size:12px; color:var(--gray); margin-top:5px;">Demo Note: Enter Rajesh's phone <b>9841234567</b> and password <b>rajesh123</b>, or Admin phone <b>000-000-0000</b> and password <b>admin123</b>.</p>
+                        <p style="font-size:12px; color:var(--gray); margin-top:5px;">Demo Note: Rajesh (Farmer) <b>9841234567 / rajesh123</b>, Ramesh (Farmer 2) <b>9841112222 / ramesh123</b>, Gopal (Buyer) <b>9840001111 / gopal123</b>, or Admin <b>000-000-0000 / admin123</b>.</p>
                     </div>
                     <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">Login Securely</button>
                 </form>
@@ -1155,17 +1163,20 @@
             e.preventDefault();
             const phone = document.getElementById("loginPhone").value.trim();
             const password = document.getElementById("loginPassword").value.trim();
+            const role = document.getElementById("loginRole").value;
 
             fetch(`${API_BASE}/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone: phone, password: password })
+                body: JSON.stringify({ phone: phone, password: password, role: role })
             })
             .then(res => {
                 if (res.status === 200) {
                     return res.json();
                 } else if (res.status === 401) {
                     throw new Error("Incorrect password. Please try again.");
+                } else if (res.status === 400) {
+                    throw new Error("Incorrect role selected for this account profile.");
                 } else {
                     throw new Error("User phone number not registered. Please sign up.");
                 }
@@ -1336,10 +1347,20 @@
                                     <div class="card-price">₹${p.pricePerUnit} / ${p.unit}</div>
                                     <div class="card-location"><i class="fa-solid fa-box-open"></i> Qty: ${p.quantityAvailable}</div>
                                 </div>
-                                ${currentUser.role === 'BUYER' && p.status === 'AVAILABLE' ? `
+                                ${currentUser.id !== p.farmerId && currentUser.role !== 'ADMIN' && p.status === 'AVAILABLE' ? `
                                     <button class="btn btn-primary" onclick="openCheckoutModal('${p.id}', '${p.title.replace(/'/g, "\\'")}', ${p.pricePerUnit}, ${p.quantityAvailable})" style="width:100%; margin-top:15px; justify-content:center;">
                                         <i class="fa-solid fa-cart-shopping"></i> Buy Now
                                     </button>
+                                ` : ''}
+                                ${currentUser.id === p.farmerId ? `
+                                    <button class="btn btn-secondary" onclick="toggleStockStatus('${p.id}')" style="width:100%; margin-top:15px; justify-content:center; color:${p.status === 'AVAILABLE' ? '#e53e3e':'green'}; border-color:${p.status === 'AVAILABLE' ? '#e53e3e':'green'};">
+                                        <i class="fa-solid ${p.status === 'AVAILABLE' ? 'fa-ban':'fa-circle-check'}"></i> ${p.status === 'AVAILABLE' ? 'Mark Out of Stock' : 'Mark In Stock'}
+                                    </button>
+                                ` : ''}
+                                ${currentUser.id !== p.farmerId && p.status !== 'AVAILABLE' ? `
+                                    <div style="margin-top:15px; text-align:center; font-weight:700; color:#e53e3e; font-size:14px;">
+                                        <i class="fa-solid fa-circle-xmark"></i> Out of Stock
+                                    </div>
                                 ` : ''}
                             </div>
                         `;
@@ -1349,6 +1370,20 @@
                 .catch(err => {
                     grid.innerHTML = '<p style="color:red">Failed to load marketplace data.</p>';
                 });
+        }
+
+        function toggleStockStatus(prodId) {
+            fetch(`${API_BASE}/products/${prodId}/toggle-stock`, {
+                method: 'POST'
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert("Stock status toggled!");
+                    loadMarketplace();
+                    loadDashboard();
+                    loadAdminPanel();
+                }
+            });
         }
 
         async function submitListing(e) {
@@ -2142,6 +2177,9 @@
                                 <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange':'green'}">${o.status}</td>
                                 <td>
                                     ${o.status === 'PENDING' ? `
+                                        <button class="btn btn-primary" onclick="setOrderStatus('${o.orderId}', 'ACCEPTED')" style="padding:5px 10px; font-size:12px; background-color:green;">Accept</button>
+                                        <button class="btn btn-secondary" onclick="setOrderStatus('${o.orderId}', 'REJECTED')" style="padding:5px 10px; font-size:12px; color:#e53e3e; border-color:#e53e3e;">Reject</button>
+                                    ` : o.status === 'ACCEPTED' ? `
                                         <button class="btn btn-primary" onclick="setOrderStatus('${o.orderId}', 'SHIPPED')" style="padding:5px 10px; font-size:12px;">Ship Order</button>
                                     ` : o.status === 'SHIPPED' ? `
                                         <button class="btn btn-secondary" onclick="setOrderStatus('${o.orderId}', 'COMPLETED')" style="padding:5px 10px; font-size:12px;">Delivered</button>
