@@ -37,9 +37,86 @@
             background-color: #f4f6f4;
             color: var(--dark);
             line-height: 1.6;
+            min-height: 100vh;
         }
 
-        /* Layout */
+        /* Authentication Page Layout */
+        #authContainer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        }
+
+        .auth-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 550px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .auth-logo {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .auth-tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 8px;
+        }
+
+        .auth-tab-btn.active {
+            color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* App Layout (hidden initially) */
+        #appContainer {
+            display: none;
+        }
+
         header {
             background-color: var(--white);
             border-bottom: 1px solid var(--border);
@@ -72,36 +149,47 @@
             font-size: 28px;
         }
 
-        /* User Switcher */
-        .user-switcher {
+        /* Profile Indicator */
+        .user-profile-menu {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             background: var(--light);
-            padding: 8px 12px;
+            padding: 6px 14px;
             border-radius: 50px;
             border: 1px solid var(--border);
         }
 
-        .user-switcher select {
-            border: none;
-            background: transparent;
+        .user-name-display {
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--dark);
-            outline: none;
-            cursor: pointer;
         }
 
         .user-role-badge {
             background: var(--primary);
             color: var(--white);
-            padding: 4px 10px;
+            padding: 3px 10px;
             border-radius: 50px;
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+            transition: var(--transition);
+        }
+
+        .btn-logout:hover {
+            color: #e53e3e;
+            transform: scale(1.1);
         }
 
         /* Navigation */
@@ -507,115 +595,194 @@
 </head>
 <body>
 
-    <header>
-        <div class="header-container">
-            <a href="#" class="logo">
+    <!-- ========================================== -->
+    <!-- AUTH CONTAINER (LOGIN & SIGNUP) -->
+    <!-- ========================================== -->
+    <div id="authContainer">
+        <div class="auth-card">
+            <div class="auth-logo">
                 <i class="fa-solid fa-wheat-awn"></i> AgriLink
-            </a>
-            
-            <div class="user-switcher">
-                <span class="user-role-badge" id="roleBadge">Farmer</span>
-                <select id="userSelect" onchange="handleUserChange()">
-                    <option value="FARMER">Rajesh Kumar (Farmer)</option>
-                    <option value="BUYER">Demo Buyer (Buyer)</option>
-                    <option value="ADMIN">AgriLink Admin (Admin)</option>
-                </select>
-            </div>
-        </div>
-    </header>
-
-    <nav>
-        <div class="nav-container">
-            <button class="nav-btn active" onclick="switchView('marketplace')">
-                <i class="fa-solid fa-store"></i> Marketplace
-            </button>
-            <button class="nav-btn" onclick="switchView('equipment')">
-                <i class="fa-solid fa-tractor"></i> Equipment Sharing
-            </button>
-            <button class="nav-btn" onclick="switchView('resources')">
-                <i class="fa-solid fa-hand-holding-hand"></i> Resource Exchange
-            </button>
-            <button class="nav-btn" onclick="switchView('community')">
-                <i class="fa-solid fa-comments"></i> Community Discussion
-            </button>
-            <button class="nav-btn" onclick="switchView('dashboard')">
-                <i class="fa-solid fa-chart-line"></i> Dashboard
-            </button>
-        </div>
-    </nav>
-
-    <div class="main-container">
-
-        <!-- 1. MARKETPLACE VIEW -->
-        <section id="marketplaceView" class="view-section active">
-            <div class="section-header">
-                <h2 class="section-title">Produce Marketplace</h2>
-                <button class="btn btn-primary" id="addListingBtn" onclick="openModal('addListingModal')">
-                    <i class="fa-solid fa-plus"></i> Add Crop Listing
-                </button>
-            </div>
-            <div class="grid-cards" id="productsGrid">
-                <!-- Dynamic crop cards -->
-            </div>
-        </section>
-
-        <!-- 2. EQUIPMENT VIEW -->
-        <section id="equipmentView" class="view-section">
-            <div class="section-header">
-                <h2 class="section-title">Equipment Sharing</h2>
-                <button class="btn btn-primary" id="addEquipmentBtn" onclick="openModal('addEquipmentModal')">
-                    <i class="fa-solid fa-plus"></i> Share Equipment
-                </button>
-            </div>
-            <div class="grid-cards" id="equipmentGrid">
-                <!-- Dynamic equipment cards -->
-            </div>
-        </section>
-
-        <!-- 3. RESOURCE EXCHANGE VIEW -->
-        <section id="resourcesView" class="view-section">
-            <div class="section-header">
-                <h2 class="section-title">Resource Exchange & Donations</h2>
-                <button class="btn btn-primary" onclick="openModal('addResourceModal')">
-                    <i class="fa-solid fa-plus"></i> Create Resource Listing
-                </button>
-            </div>
-            <div class="grid-cards" id="resourcesGrid">
-                <!-- Dynamic resource cards -->
-            </div>
-        </section>
-
-        <!-- 4. COMMUNITY VIEW -->
-        <section id="communityView" class="view-section">
-            <div class="section-header">
-                <h2 class="section-title">Community Discussions</h2>
-                <button class="btn btn-primary" onclick="openModal('addPostModal')">
-                    <i class="fa-solid fa-pen-to-square"></i> New Post
-                </button>
-            </div>
-            <div id="postsFeed">
-                <!-- Dynamic posts -->
-            </div>
-        </section>
-
-        <!-- 5. DASHBOARD VIEW -->
-        <section id="dashboardView" class="view-section">
-            <div class="section-header">
-                <h2 class="section-title">Performance Dashboard</h2>
             </div>
             
-            <div class="dash-row" id="dashboardWidgets">
-                <!-- Widgets injected here -->
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" id="loginTabBtn" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab-btn" id="signupTabBtn" onclick="switchAuthTab('signup')">Sign Up</button>
             </div>
 
-            <div class="card" style="padding: 25px; margin-top: 20px;">
-                <h3 style="margin-bottom:15px;"><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> Active Account Profile Address</h3>
-                <div id="dashboardProfileDetails">
-                    <!-- Text location fields -->
+            <!-- Login Form -->
+            <div class="auth-form active" id="loginFormSection">
+                <form onsubmit="handleLoginSubmit(event)">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-phone"></i> Registered Mobile Phone Number</label>
+                        <input type="text" id="loginPhone" placeholder="e.g. 9841234567" required>
+                        <p style="font-size:12px; color:var(--gray); margin-top:5px;">Demo Note: Enter Rajesh's phone <b>9841234567</b> to login instantly.</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">Login Securely</button>
+                </form>
+            </div>
+
+            <!-- Signup Form -->
+            <div class="auth-form" id="signupFormSection">
+                <form onsubmit="handleSignupSubmit(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="signupName" placeholder="e.g. Rajesh Kumar" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Role</label>
+                            <select id="signupRole" required>
+                                <option value="FARMER">Farmer (Seller)</option>
+                                <option value="BUYER">Buyer (Consumer/Renter)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="text" id="signupPhone" placeholder="e.g. 9841234567" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Region / State</label>
+                            <input type="text" id="signupRegion" placeholder="e.g. Bagmati State" required>
+                        </div>
+                        <div class="form-group">
+                            <label>District</label>
+                            <input type="text" id="signupDistrict" placeholder="e.g. Lalitpur" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Municipality / City</label>
+                        <input type="text" id="signupMunicipality" placeholder="e.g. Godawari Municipality" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Physical Address (Pickup / Delivery Point)</label>
+                        <input type="text" id="signupAddress" placeholder="e.g. Saraswati Farm, Ward 4" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">Create Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- APP CONTAINER (MAIN WORKSPACE) -->
+    <!-- ========================================== -->
+    <div id="appContainer">
+        <header>
+            <div class="header-container">
+                <a href="#" class="logo">
+                    <i class="fa-solid fa-wheat-awn"></i> AgriLink
+                </a>
+                
+                <div class="user-profile-menu">
+                    <span class="user-role-badge" id="roleBadge">FARMER</span>
+                    <span class="user-name-display" id="userNameBadge">Rajesh Kumar</span>
+                    <button class="btn-logout" onclick="handleLogout()" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
                 </div>
             </div>
-        </section>
+        </header>
 
+        <nav>
+            <div class="nav-container">
+                <button class="nav-btn active" onclick="switchView('marketplace')">
+                    <i class="fa-solid fa-store"></i> Marketplace
+                </button>
+                <button class="nav-btn" onclick="switchView('equipment')">
+                    <i class="fa-solid fa-tractor"></i> Equipment Sharing
+                </button>
+                <button class="nav-btn" onclick="switchView('resources')">
+                    <i class="fa-solid fa-hand-holding-hand"></i> Resource Exchange
+                </button>
+                <button class="nav-btn" onclick="switchView('community')">
+                    <i class="fa-solid fa-comments"></i> Community Discussion
+                </button>
+                <button class="nav-btn" onclick="switchView('dashboard')">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+            </div>
+        </nav>
+
+        <div class="main-container">
+
+            <!-- 1. MARKETPLACE VIEW -->
+            <section id="marketplaceView" class="view-section active">
+                <div class="section-header">
+                    <h2 class="section-title">Produce Marketplace</h2>
+                    <button class="btn btn-primary" id="addListingBtn" onclick="openModal('addListingModal')">
+                        <i class="fa-solid fa-plus"></i> Add Crop Listing
+                    </button>
+                </div>
+                <div class="grid-cards" id="productsGrid">
+                    <!-- Dynamic crop cards -->
+                </div>
+            </section>
+
+            <!-- 2. EQUIPMENT VIEW -->
+            <section id="equipmentView" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Equipment Sharing</h2>
+                    <button class="btn btn-primary" id="addEquipmentBtn" onclick="openModal('addEquipmentModal')">
+                        <i class="fa-solid fa-plus"></i> Share Equipment
+                    </button>
+                </div>
+                <div class="grid-cards" id="equipmentGrid">
+                    <!-- Dynamic equipment cards -->
+                </div>
+            </section>
+
+            <!-- 3. RESOURCE EXCHANGE VIEW -->
+            <section id="resourcesView" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Resource Exchange & Donations</h2>
+                    <button class="btn btn-primary" onclick="openModal('addResourceModal')">
+                        <i class="fa-solid fa-plus"></i> Create Resource Listing
+                    </button>
+                </div>
+                <div class="grid-cards" id="resourcesGrid">
+                    <!-- Dynamic resource cards -->
+                </div>
+            </section>
+
+            <!-- 4. COMMUNITY VIEW -->
+            <section id="communityView" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Community Discussions</h2>
+                    <button class="btn btn-primary" onclick="openModal('addPostModal')">
+                        <i class="fa-solid fa-pen-to-square"></i> New Post
+                    </button>
+                </div>
+                <div id="postsFeed">
+                    <!-- Dynamic posts -->
+                </div>
+            </section>
+
+            <!-- 5. DASHBOARD VIEW -->
+            <section id="dashboardView" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Performance Dashboard</h2>
+                </div>
+                
+                <div class="dash-row" id="dashboardWidgets">
+                    <!-- Widgets injected here -->
+                </div>
+
+                <div class="card" style="padding: 25px; margin-top: 20px;">
+                    <h3 style="margin-bottom:15px;"><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> Active Account Profile Address</h3>
+                    <div id="dashboardProfileDetails">
+                        <!-- Text location fields -->
+                    </div>
+                </div>
+            </section>
+
+        </div>
     </div>
 
     <!-- ========================================== -->
@@ -642,8 +809,8 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Price per Unit ($)</label>
-                    <input type="number" step="0.01" id="pPrice" placeholder="1.20" required>
+                    <label>Price per Unit (₹)</label>
+                    <input type="number" step="0.01" id="pPrice" placeholder="40.00" required>
                 </div>
                 <div class="form-group">
                     <label>Unit</label>
@@ -660,7 +827,7 @@
                     <input type="number" id="pQty" placeholder="1000" required>
                 </div>
                 <div class="form-group">
-                    <label>Product Image URL (Unsplash/Imgur)</label>
+                    <label>Product Image URL</label>
                     <input type="url" id="pImg" placeholder="https://..." value="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500&q=80">
                 </div>
                 <div class="form-group">
@@ -692,8 +859,8 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Rental Price per Day ($)</label>
-                    <input type="number" step="0.01" id="eqPrice" placeholder="15.00" required>
+                    <label>Rental Price per Day (₹)</label>
+                    <input type="number" step="0.01" id="eqPrice" placeholder="1500.00" required>
                 </div>
                 <div class="form-group">
                     <label>Equipment Image URL</label>
@@ -809,98 +976,120 @@
     <!-- JAVASCRIPT LOGIC -->
     <!-- ========================================== -->
     <script>
-        // Default Local user UUID mappings matching the seed profiles in ApiController
-        const USER_DATA = {
-            FARMER: {
-                id: "11111111-1111-1111-1111-111111111111",
-                fullName: "Rajesh Kumar",
-                role: "FARMER",
-                region: "North Region",
-                district: "Lalitpur",
-                municipality: "Godawari",
-                addressDetails: "Saraswati Farm, Ward 4",
-                phone: "9841234567"
-            },
-            BUYER: {
-                id: "22222222-2222-2222-2222-222222222222",
-                fullName: "Demo Buyer",
-                role: "BUYER",
-                region: "Central Region",
-                district: "Kathmandu",
-                municipality: "KMC",
-                addressDetails: "Kalimati Fruit Market",
-                phone: "9851122334"
-            },
-            ADMIN: {
-                id: "00000000-0000-0000-0000-000000000000",
-                fullName: "AgriLink Admin",
-                role: "ADMIN",
-                region: "Central",
-                district: "District 1",
-                municipality: "City Center",
-                addressDetails: "Admin Office",
-                phone: "000-000-0000"
-            }
-        };
-
-        let currentUser = USER_DATA.FARMER;
+        let currentUser = null;
         const API_BASE = "/api";
 
-        window.onload = function() {
-            // Auto register the Demo Buyer profile so it exists in database
-            registerMockProfile(USER_DATA.BUYER);
-            
-            handleUserChange();
-            switchView('marketplace');
-        };
+        function switchAuthTab(tab) {
+            document.getElementById("loginTabBtn").classList.remove("active");
+            document.getElementById("signupTabBtn").classList.remove("active");
+            document.getElementById("loginFormSection").classList.remove("active");
+            document.getElementById("signupFormSection").classList.remove("active");
 
-        function registerMockProfile(profile) {
+            if (tab === 'login') {
+                document.getElementById("loginTabBtn").classList.add("active");
+                document.getElementById("loginFormSection").classList.add("active");
+            } else {
+                document.getElementById("signupTabBtn").classList.add("active");
+                document.getElementById("signupFormSection").classList.add("active");
+            }
+        }
+
+        // Login Handler
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const phone = document.getElementById("loginPhone").value.trim();
+
+            fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: phone })
+            })
+            .then(res => {
+                if (res.status === 200) {
+                    return res.json();
+                } else {
+                    throw new Error("User phone number not registered. Please sign up.");
+                }
+            })
+            .then(profile => {
+                currentUser = profile;
+                enterApplication();
+            })
+            .catch(err => {
+                alert(err.message);
+            });
+        }
+
+        // Signup Handler
+        function handleSignupSubmit(e) {
+            e.preventDefault();
+            const payload = {
+                fullName: document.getElementById("signupName").value.trim(),
+                role: document.getElementById("signupRole").value,
+                phone: document.getElementById("signupPhone").value.trim(),
+                region: document.getElementById("signupRegion").value.trim(),
+                district: document.getElementById("signupDistrict").value.trim(),
+                municipality: document.getElementById("signupMunicipality").value.trim(),
+                addressDetails: document.getElementById("signupAddress").value.trim()
+            };
+
             fetch(`${API_BASE}/auth/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: `${profile.fullName.replace(/\s+/g, '').toLowerCase()}@example.com`,
-                    fullName: profile.fullName,
-                    role: profile.role,
-                    region: profile.region,
-                    district: profile.district,
-                    municipality: profile.municipality,
-                    addressDetails: profile.addressDetails,
-                    phone: profile.phone
-                })
-            }).catch(err => console.log("Profile registry check info: ", err));
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (res.status === 201) {
+                    return res.json();
+                } else {
+                    throw new Error("Registration failed. Try again.");
+                }
+            })
+            .then(profile => {
+                alert("Account created successfully!");
+                currentUser = profile;
+                enterApplication();
+            })
+            .catch(err => {
+                alert(err.message);
+            });
         }
 
-        function handleUserChange() {
-            const select = document.getElementById("userSelect");
-            const role = select.value;
-            currentUser = USER_DATA[role];
+        // Enter application post authentication
+        function enterApplication() {
+            // Update Profile UI indicators in Header
+            document.getElementById("roleBadge").innerText = currentUser.role;
+            document.getElementById("userNameBadge").innerText = currentUser.fullName;
 
-            // Update badge UI
-            const badge = document.getElementById("roleBadge");
-            badge.innerText = currentUser.role;
-            if (role === 'FARMER') badge.style.backgroundColor = 'var(--primary)';
-            else if (role === 'BUYER') badge.style.backgroundColor = 'var(--accent)';
-            else badge.style.backgroundColor = 'var(--dark)';
-
-            // Hide/show publisher buttons depending on roles
-            const addListingBtn = document.getElementById("addListingBtn");
-            const addEquipmentBtn = document.getElementById("addEquipmentBtn");
-            
             if (currentUser.role === 'FARMER') {
-                addListingBtn.style.display = 'inline-flex';
-                addEquipmentBtn.style.display = 'inline-flex';
+                document.getElementById("roleBadge").style.backgroundColor = 'var(--primary)';
+                document.getElementById("addListingBtn").style.display = 'inline-flex';
+                document.getElementById("addEquipmentBtn").style.display = 'inline-flex';
             } else {
-                addListingBtn.style.display = 'none';
-                addEquipmentBtn.style.display = 'none';
+                document.getElementById("roleBadge").style.backgroundColor = 'var(--accent)';
+                document.getElementById("addListingBtn").style.display = 'none';
+                document.getElementById("addEquipmentBtn").style.display = 'none';
             }
 
-            // Reload data
+            // Show main screen
+            document.getElementById("authContainer").style.display = "none";
+            document.getElementById("appContainer").style.display = "block";
+
+            // Load data
             loadMarketplace();
             loadEquipment();
             loadResources();
             loadCommunity();
             loadDashboard();
+            switchView('marketplace');
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById("appContainer").style.display = "none";
+            document.getElementById("authContainer").style.display = "flex";
+            document.getElementById("loginPhone").value = "";
+            switchAuthTab('login');
         }
 
         function switchView(viewName) {
@@ -910,7 +1099,6 @@
             const targetView = document.getElementById(viewName + 'View');
             targetView.classList.add('active');
 
-            // Find nav button with corresponding onclick
             const navBtn = Array.from(document.querySelectorAll('.nav-btn')).find(btn => btn.outerHTML.includes(viewName));
             if (navBtn) navBtn.classList.add('active');
         }
@@ -921,6 +1109,11 @@
         function openModal(id) {
             document.getElementById(id).style.display = 'flex';
         }
+        document.querySelectorAll('.modal').forEach(m => {
+            m.addEventListener('click', function(e) {
+                if (e.target === m) closeModal(m.id);
+            });
+        });
         function closeModal(id) {
             document.getElementById(id).style.display = 'none';
         }
@@ -937,7 +1130,7 @@
         }
 
         // ------------------------------------------
-        // API UTILITIES & LOADERS
+        // API DATA LOADERS
         // ------------------------------------------
 
         function loadMarketplace() {
@@ -963,7 +1156,7 @@
                                 <h3 class="card-title">${p.title}</h3>
                                 <p class="card-desc">${p.description || 'No description available.'}</p>
                                 <div class="card-meta">
-                                    <div class="card-price">$${p.pricePerUnit} / ${p.unit}</div>
+                                    <div class="card-price">₹${p.pricePerUnit} / ${p.unit}</div>
                                     <div class="card-location"><i class="fa-solid fa-box-open"></i> Qty: ${p.quantityAvailable}</div>
                                 </div>
                             </div>
@@ -1032,7 +1225,7 @@
                                 <h3 class="card-title">${eq.name}</h3>
                                 <p class="card-desc">${eq.description || 'No description available.'}</p>
                                 <div class="card-meta">
-                                    <div class="card-price">$${eq.rentalPricePerDay} / Day</div>
+                                    <div class="card-price">₹${eq.rentalPricePerDay} / Day</div>
                                     ${eq.isAvailable && currentUser.role === 'BUYER' ? 
                                       `<button class="btn btn-primary" onclick="openBookingRequest('${eq.id}')" style="padding: 6px 12px; font-size:12px;">Book Now</button>` : 
                                       `<div class="card-location"><i class="fa-solid fa-circle-check" style="color:green"></i> Shared tool</div>`
@@ -1351,7 +1544,6 @@
                             </div>
                         `;
                         
-                        // If there are bookings, let farmer manage them below widgets
                         if (data.totalBookings > 0) {
                             loadFarmerBookingList();
                         }
@@ -1434,7 +1626,7 @@
                             <tr style="border-bottom:1px solid var(--border)">
                                 <td style="padding:10px 0;">${b.equipmentId.substring(0,8)}...</td>
                                 <td>${b.startDate} to ${b.endDate}</td>
-                                <td>$${b.totalAmount}</td>
+                                <td>₹${b.totalAmount}</td>
                                 <td style="font-weight:600; color:${b.status==='PENDING' ? 'orange':'green'}">${b.status}</td>
                                 <td>
                                     ${b.status === 'PENDING' ? `
@@ -1485,7 +1677,7 @@
                             <tr style="border-bottom:1px solid var(--border)">
                                 <td style="padding:10px 0;">${b.equipmentId.substring(0,8)}...</td>
                                 <td>${b.startDate} to ${b.endDate}</td>
-                                <td>$${b.totalAmount}</td>
+                                <td>₹${b.totalAmount}</td>
                                 <td style="font-weight:600; color:${b.status==='PENDING' ? 'orange':'green'}">${b.status}</td>
                             </tr>
                         `;
