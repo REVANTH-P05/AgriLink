@@ -931,7 +931,42 @@
                     </table>
                 </div>
 
-                <div class="card" style="padding: 25px;">
+                <div class="card" style="padding: 25px; margin-bottom:30px;">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-basket-shopping" style="color:var(--primary)"></i> Platform Crop Purchase Orders</h3>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Buyer ID</th>
+                                <th>Total Amount</th>
+                                <th>Address</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminOrdersList"></tbody>
+                    </table>
+                </div>
+
+                <div class="card" style="padding: 25px; margin-bottom:30px;">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-calendar-check" style="color:var(--primary)"></i> Platform Equipment Shared Bookings</h3>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Equipment ID</th>
+                                <th>Renter ID</th>
+                                <th>Rental Period</th>
+                                <th>Total Price</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminBookingsList"></tbody>
+                    </table>
+                </div>
+
+                <div class="card" style="padding: 25px; margin-bottom:30px;">
                     <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-comments" style="color:var(--primary)"></i> Discussion Forum Threads</h3>
                     <table class="admin-table">
                         <thead>
@@ -2503,6 +2538,47 @@
                         tbody.appendChild(tr);
                     });
                 });
+
+            // Load Platform Crop Purchase Orders List
+            fetch(`${API_BASE}/admin/orders`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById("adminOrdersList");
+                    tbody.innerHTML = "";
+                    data.forEach(o => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${o.id.substring(0,8)}...</td>
+                            <td>${o.buyerId.substring(0,8)}...</td>
+                            <td>₹${o.totalAmount}</td>
+                            <td>${o.deliveryRegion} &bull; ${o.deliveryDistrict} &bull; ${o.deliveryAddress}</td>
+                            <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange' : o.status==='CANCELLED' ? 'red' : 'green'}">${o.status}</td>
+                            <td><button class="btn btn-danger" onclick="deleteOrderAdmin('${o.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Delete</button></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+
+            // Load Platform Equipment Bookings List
+            fetch(`${API_BASE}/admin/bookings`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById("adminBookingsList");
+                    tbody.innerHTML = "";
+                    data.forEach(b => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${b.id.substring(0,8)}...</td>
+                            <td>${b.equipmentId.substring(0,8)}...</td>
+                            <td>${b.buyerId.substring(0,8)}...</td>
+                            <td>${b.startDate} to ${b.endDate}</td>
+                            <td>₹${b.totalAmount}</td>
+                            <td style="font-weight:600; color:${b.status==='PENDING' ? 'orange' : 'green'}">${b.status}</td>
+                            <td><button class="btn btn-danger" onclick="deleteBookingAdmin('${b.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Delete</button></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
         }
 
         function deleteUserAdmin(userId) {
@@ -2552,6 +2628,29 @@
                         loadAdminPanel();
                         loadCommunity();
                         loadDashboard();
+                    }
+                });
+            }
+        }
+
+        function deleteOrderAdmin(orderId) {
+            if (confirm("Cancel and delete this order?")) {
+                fetch(`${API_BASE}/admin/orders/${orderId}`, { method: 'DELETE' }).then(res => {
+                    if (res.ok) {
+                        loadAdminPanel();
+                        loadDashboard();
+                    }
+                });
+            }
+        }
+
+        function deleteBookingAdmin(bookingId) {
+            if (confirm("Delete this machinery booking transaction?")) {
+                fetch(`${API_BASE}/admin/bookings/${bookingId}`, { method: 'DELETE' }).then(res => {
+                    if (res.ok) {
+                        loadAdminPanel();
+                        loadDashboard();
+                        loadEquipment();
                     }
                 });
             }

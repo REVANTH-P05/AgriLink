@@ -617,6 +617,32 @@ public class ApiController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/admin/orders")
+    public ResponseEntity<List<Order>> getAdminOrders() {
+        return ResponseEntity.ok(orderRepository.findAll());
+    }
+
+    @GetMapping("/admin/bookings")
+    public ResponseEntity<List<Booking>> getAdminBookings() {
+        return ResponseEntity.ok(bookingRepository.findAll());
+    }
+
+    @DeleteMapping("/admin/orders/{orderId}")
+    public ResponseEntity<?> deleteOrderAdmin(@PathVariable UUID orderId) {
+        return orderRepository.findById(orderId).map(o -> {
+            orderRepository.delete(o);
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/admin/bookings/{bookingId}")
+    public ResponseEntity<?> deleteBookingAdmin(@PathVariable UUID bookingId) {
+        return bookingRepository.findById(bookingId).map(b -> {
+            bookingRepository.delete(b);
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
     // -----------------
     // COMMUNITY MODULE
     // -----------------
