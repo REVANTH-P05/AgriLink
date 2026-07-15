@@ -1551,6 +1551,37 @@
         let currentUser = null;
         const API_BASE = "/api";
 
+        // ── Session Restore: auto-login if user was previously logged in ──
+        (function restoreSession() {
+            const saved = localStorage.getItem('agrilink_currentUser');
+            if (saved) {
+                try {
+                    currentUser = JSON.parse(saved);
+                    // Re-fetch latest profile from server to ensure data is current
+                    fetch(`${API_BASE}/profiles/${currentUser.id}`)
+                        .then(res => {
+                            if (res.ok) return res.json();
+                            // Profile gone from server (e.g. DB wiped) — clear saved session
+                            localStorage.removeItem('agrilink_currentUser');
+                            currentUser = null;
+                        })
+                        .then(profile => {
+                            if (profile) {
+                                currentUser = profile;
+                                localStorage.setItem('agrilink_currentUser', JSON.stringify(currentUser));
+                                enterApplication();
+                            }
+                        })
+                        .catch(() => {
+                            localStorage.removeItem('agrilink_currentUser');
+                            currentUser = null;
+                        });
+                } catch (e) {
+                    localStorage.removeItem('agrilink_currentUser');
+                }
+            }
+        })();
+
         function switchAuthTab(tab) {
             document.getElementById("loginTabBtn").classList.remove("active");
             document.getElementById("signupTabBtn").classList.remove("active");
@@ -1598,6 +1629,7 @@
                 })
                 .then(profile => {
                     currentUser = profile;
+                    localStorage.setItem('agrilink_currentUser', JSON.stringify(currentUser));
                     enterApplication();
                 })
                 .catch(err => {
@@ -1636,6 +1668,7 @@
                     // Clear the signup form fields
                     document.getElementById("signupActualForm").reset();
                     currentUser = profile;
+                    localStorage.setItem('agrilink_currentUser', JSON.stringify(currentUser));
                     enterApplication();
                 })
                 .catch(err => {
@@ -1732,6 +1765,7 @@
                 })
                 .then(updatedProfile => {
                     currentUser = updatedProfile;
+                    localStorage.setItem('agrilink_currentUser', JSON.stringify(currentUser));
                     alert("Profile details updated successfully!");
                     enterApplication();
                 })
@@ -1785,6 +1819,7 @@
 
         function handleLogout() {
             currentUser = null;
+            localStorage.removeItem('agrilink_currentUser');
             document.getElementById("appContainer").style.display = "none";
             document.getElementById("authContainer").style.display = "flex";
 
