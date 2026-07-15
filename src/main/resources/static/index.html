@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgriLink - Smart Agriculture Marketplace & Community</title>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <style>
         :root {
             --primary: #2e7d32;
@@ -20,8 +22,8 @@
             --white: #ffffff;
             --gray: #718096;
             --border: #e2e8f0;
-            --shadow: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.02);
-            --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.04);
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
             --radius: 12px;
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -250,8 +252,15 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Typography & Grid */
@@ -569,7 +578,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.5);
             z-index: 200;
             align-items: center;
             justify-content: center;
@@ -607,7 +616,9 @@
             margin-bottom: 6px;
         }
 
-        .form-group input, .form-group select, .form-group textarea {
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
             width: 100%;
             padding: 10px 14px;
             border: 1px solid var(--border);
@@ -617,12 +628,15 @@
             transition: var(--transition);
         }
 
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px var(--primary-light);
         }
     </style>
 </head>
+
 <body>
 
     <!-- ========================================== -->
@@ -633,7 +647,7 @@
             <div class="auth-logo">
                 <i class="fa-solid fa-wheat-awn"></i> AgriLink
             </div>
-            
+
             <div class="auth-tabs">
                 <button class="auth-tab-btn active" id="loginTabBtn" onclick="switchAuthTab('login')">Login</button>
                 <button class="auth-tab-btn" id="signupTabBtn" onclick="switchAuthTab('signup')">Sign Up</button>
@@ -649,9 +663,9 @@
                     <div class="form-group">
                         <label><i class="fa-solid fa-lock"></i> Password</label>
                         <input type="password" id="loginPassword" placeholder="Enter password" required>
-                        <p style="font-size:12px; color:var(--gray); margin-top:5px;">Demo Note: Rajesh (Farmer) <b>9841234567 / rajesh123</b>, Ramesh (Farmer 2) <b>9841112222 / ramesh123</b>, or Admin <b>6381717884 / revanth123</b>.</p>
                     </div>
-                    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">Login Securely</button>
+                    <button type="submit" class="btn btn-primary"
+                        style="width:100%; justify-content:center; padding:12px;">Login Securely</button>
                 </form>
             </div>
 
@@ -660,41 +674,42 @@
                 <form id="signupActualForm" onsubmit="handleSignupSubmit(event)">
                     <div class="form-group">
                         <label>Full Name</label>
-                        <input type="text" id="signupName" placeholder="e.g. Rajesh Kumar" required>
+                        <input type="text" id="signupName" placeholder="e.g. Name" required>
                     </div>
-                    
+
                     <div class="form-group">
                         <label>Mobile Number</label>
-                        <input type="text" id="signupPhone" placeholder="e.g. 9841234567" required>
+                        <input type="text" id="signupPhone" placeholder="e.g. 0000000000" required>
                     </div>
 
                     <div class="form-group">
                         <label>Password</label>
-                        <input type="password" id="signupPassword" placeholder="Choose a secure password" required>
+                        <input type="password" id="signupPassword" placeholder="Enter a secure password" required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Region / State</label>
-                            <input type="text" id="signupRegion" placeholder="e.g. Bagmati State" required>
+                            <input type="text" id="signupRegion" placeholder="e.g. Tamil Nadu" required>
                         </div>
                         <div class="form-group">
                             <label>District</label>
-                            <input type="text" id="signupDistrict" placeholder="e.g. Lalitpur" required>
+                            <input type="text" id="signupDistrict" placeholder="e.g. Coimbatore" required>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label>Municipality / City</label>
-                        <input type="text" id="signupMunicipality" placeholder="e.g. Godawari Municipality" required>
+                        <input type="text" id="signupMunicipality" placeholder="e.g. Pollachi" required>
                     </div>
 
                     <div class="form-group">
                         <label>Physical Address (Pickup / Delivery Point)</label>
-                        <input type="text" id="signupAddress" placeholder="e.g. Saraswati Farm, Ward 4" required>
+                        <input type="text" id="signupAddress" placeholder="e.g. 123 Farmer Street, Pollachi" required>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">Create Account</button>
+                    <button type="submit" class="btn btn-primary"
+                        style="width:100%; justify-content:center; padding:12px;">Create Account</button>
                 </form>
             </div>
         </div>
@@ -709,7 +724,7 @@
                 <a href="#" class="logo">
                     <i class="fa-solid fa-wheat-awn"></i> AgriLink
                 </a>
-                
+
                 <div class="user-profile-menu">
                     <span class="user-role-badge" id="roleBadge">FARMER</span>
                     <span class="user-name-display" id="userNameBadge">Rajesh Kumar</span>
@@ -740,7 +755,8 @@
                 <button class="nav-btn" onclick="switchView('profile')">
                     <i class="fa-solid fa-user"></i> My Profile
                 </button>
-                <button class="nav-btn" id="navAdminBtn" onclick="switchView('adminPanel')" style="display:none; color:#e53e3e;">
+                <button class="nav-btn" id="navAdminBtn" onclick="switchView('adminPanel')"
+                    style="display:none; color:#e53e3e;">
                     <i class="fa-solid fa-toolbox"></i> Admin Control
                 </button>
             </div>
@@ -805,7 +821,7 @@
                 <div class="section-header">
                     <h2 class="section-title">Performance Dashboard</h2>
                 </div>
-                
+
                 <div class="dash-row" id="dashboardWidgets">
                     <!-- Widgets injected here -->
                 </div>
@@ -816,63 +832,97 @@
                 <div class="section-header">
                     <h2 class="section-title">My Account Profile</h2>
                 </div>
-
                 <div class="dash-row" style="grid-template-columns: 1fr 1.5fr; gap: 20px;">
                     <!-- Left: Profile Summary Card -->
-                    <div class="card" style="padding: 25px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: fit-content;">
-                        <div style="width: 100px; height: 100px; border-radius: 50%; background: #edf2f7; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; border: 3px solid var(--primary);">
-                            <i class="fa-solid fa-user-gear" style="font-size: 45px; color: var(--primary);"></i>
+                    <div class="card"
+                        style="padding: 25px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: fit-content;">
+
+                        <!-- Profile Photo Upload -->
+                        <div style="position: relative; margin: 0 auto 20px; cursor: pointer;" onclick="document.getElementById('profilePhotoInput').click()" title="Click to upload photo">
+                            <div id="profileAvatarWrapper" style="width: 110px; height: 110px; border-radius: 50%; background: #edf2f7; display: flex; align-items: center; justify-content: center; border: 3px solid var(--primary); overflow: hidden;">
+                                <img id="profilePhotoPreview" src="" alt="Profile Photo" style="width:100%; height:100%; object-fit:cover; display:none; border-radius:50%;">
+                                <i id="profilePhotoIcon" class="fa-solid fa-user-gear" style="font-size: 45px; color: var(--primary);"></i>
+                            </div>
+                            <!-- Camera overlay badge -->
+                            <div style="position: absolute; bottom: 4px; right: 4px; width: 30px; height: 30px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+                                <i class="fa-solid fa-camera" style="font-size: 12px; color: white;"></i>
+                            </div>
                         </div>
+                        <!-- Hidden file input -->
+                        <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(event)">
+                        <p style="font-size: 11px; color: var(--gray); margin-top: -10px; margin-bottom: 15px;">Click photo to change</p>
+
                         <h3 id="profileSummaryName" style="margin-bottom: 5px;">Farmer Name</h3>
-                        <span class="badge" style="background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block;" id="profileSummaryRole">FARMER</span>
-                        
+                        <span class="badge"
+                            style="background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block;"
+                            id="profileSummaryRole">FARMER</span>
+
                         <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0; width: 100%;">
-                        
-                        <div style="text-align: left; font-size: 14px; color: var(--text); line-height: 1.8; width: 100%;">
-                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-phone" style="width:20px; color:var(--primary);"></i> <span id="profileSummaryPhone">9841234567</span></p>
-                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-map-location-dot" style="width:20px; color:var(--primary);"></i> <span id="profileSummaryLocation">Bagmati State</span></p>
-                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-house-chimney" style="width:20px; color:var(--primary);"></i> <span id="profileSummaryAddress">Lalitpur Address</span></p>
-                            <p style="margin-top: 15px; font-size: 12px; color: green; font-weight: 700;"><i class="fa-solid fa-shield-halved"></i> GPS location tracking is disabled.</p>
+
+                        <div
+                            style="text-align: left; font-size: 14px; color: var(--text); line-height: 1.8; width: 100%;">
+                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-phone"
+                                    style="width:20px; color:var(--primary);"></i> <span
+                                    id="profileSummaryPhone">9841234567</span></p>
+                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-map-location-dot"
+                                    style="width:20px; color:var(--primary);"></i> <span
+                                    id="profileSummaryLocation">Bagmati State</span></p>
+                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-house-chimney"
+                                    style="width:20px; color:var(--primary);"></i> <span
+                                    id="profileSummaryAddress">Lalitpur Address</span></p>
+                            <p style="margin-top: 15px; font-size: 12px; color: green; font-weight: 700;"><i
+                                    class="fa-solid fa-shield-halved"></i> GPS location tracking is disabled.</p>
                         </div>
                     </div>
 
                     <!-- Right: Edit Profile Card -->
                     <div class="card" style="padding: 25px;">
-                        <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-user-pen" style="color:var(--primary)"></i> Update Profile Details</h3>
+                        <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-user-pen"
+                                style="color:var(--primary)"></i> Update Profile Details</h3>
                         <form id="profileEditPageForm" onsubmit="submitProfileEditPage(event)">
                             <div class="form-group">
                                 <label>Full Name</label>
-                                <input type="text" id="profilePageName" required style="width:100%; box-sizing:border-box;">
+                                <input type="text" id="profilePageName" required
+                                    style="width:100%; box-sizing:border-box;">
                             </div>
                             <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
                                 <div class="form-group">
                                     <label>Mobile Phone</label>
-                                    <input type="text" id="profilePagePhone" required style="width:100%; box-sizing:border-box;">
+                                    <input type="text" id="profilePagePhone" required
+                                        style="width:100%; box-sizing:border-box;">
                                 </div>
                                 <div class="form-group">
                                     <label>Security Password</label>
-                                    <input type="password" id="profilePagePassword" required style="width:100%; box-sizing:border-box;">
+                                    <input type="password" id="profilePagePassword" required
+                                        style="width:100%; box-sizing:border-box;">
                                 </div>
                             </div>
-                            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:15px;">
+                            <div class="form-row"
+                                style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:15px;">
                                 <div class="form-group">
                                     <label>Region / State</label>
-                                    <input type="text" id="profilePageRegion" required style="width:100%; box-sizing:border-box;">
+                                    <input type="text" id="profilePageRegion" required
+                                        style="width:100%; box-sizing:border-box;">
                                 </div>
                                 <div class="form-group">
                                     <label>District</label>
-                                    <input type="text" id="profilePageDistrict" required style="width:100%; box-sizing:border-box;">
+                                    <input type="text" id="profilePageDistrict" required
+                                        style="width:100%; box-sizing:border-box;">
                                 </div>
                             </div>
                             <div class="form-group" style="margin-top:15px;">
                                 <label>Municipality / City</label>
-                                <input type="text" id="profilePageMunicipality" required style="width:100%; box-sizing:border-box;">
+                                <input type="text" id="profilePageMunicipality" required
+                                    style="width:100%; box-sizing:border-box;">
                             </div>
                             <div class="form-group" style="margin-top:15px;">
                                 <label>Physical/Pickup Address Details</label>
-                                <textarea id="profilePageAddress" required rows="3" style="width:100%; box-sizing:border-box; font-family:inherit; padding:10px; border-radius:6px; border:1px solid var(--border);"></textarea>
+                                <textarea id="profilePageAddress" required rows="3"
+                                    style="width:100%; box-sizing:border-box; font-family:inherit; padding:10px; border-radius:6px; border:1px solid var(--border);"></textarea>
                             </div>
-                            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding: 12px; margin-top:15px;">Save Profile Changes</button>
+                            <button type="submit" class="btn btn-primary"
+                                style="width:100%; justify-content:center; padding: 12px; margin-top:15px;">Save Profile
+                                Changes</button>
                         </form>
                     </div>
                 </div>
@@ -883,9 +933,10 @@
                 <div class="section-header">
                     <h2 class="section-title">Admin Moderation Console</h2>
                 </div>
-                
+
                 <div class="card" style="padding: 25px; margin-bottom:30px;">
-                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-users" style="color:var(--primary)"></i> Platform Accounts</h3>
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-users" style="color:var(--primary)"></i>
+                        Platform Accounts</h3>
                     <table class="admin-table">
                         <thead>
                             <tr>
@@ -901,7 +952,8 @@
                 </div>
 
                 <div class="card" style="padding: 25px; margin-bottom:30px;">
-                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-carrot" style="color:var(--primary)"></i> Produce Market Listings</h3>
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-carrot" style="color:var(--primary)"></i>
+                        Produce Market Listings</h3>
                     <table class="admin-table">
                         <thead>
                             <tr>
@@ -917,7 +969,8 @@
                 </div>
 
                 <div class="card" style="padding: 25px; margin-bottom:30px;">
-                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-tractor" style="color:var(--primary)"></i> Shared Equipment Listings</h3>
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-tractor" style="color:var(--primary)"></i>
+                        Shared Equipment Listings</h3>
                     <table class="admin-table">
                         <thead>
                             <tr>
@@ -932,7 +985,8 @@
                 </div>
 
                 <div class="card" style="padding: 25px; margin-bottom:30px;">
-                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-basket-shopping" style="color:var(--primary)"></i> Platform Crop Purchase Orders</h3>
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-basket-shopping"
+                            style="color:var(--primary)"></i> Platform Crop Purchase Orders</h3>
                     <table class="admin-table">
                         <thead>
                             <tr>
@@ -949,7 +1003,8 @@
                 </div>
 
                 <div class="card" style="padding: 25px; margin-bottom:30px;">
-                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-calendar-check" style="color:var(--primary)"></i> Platform Equipment Shared Bookings</h3>
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-calendar-check"
+                            style="color:var(--primary)"></i> Platform Equipment Shared Bookings</h3>
                     <table class="admin-table">
                         <thead>
                             <tr>
@@ -967,7 +1022,8 @@
                 </div>
 
                 <div class="card" style="padding: 25px; margin-bottom:30px;">
-                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-comments" style="color:var(--primary)"></i> Discussion Forum Threads</h3>
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-comments" style="color:var(--primary)"></i>
+                        Discussion Forum Threads</h3>
                     <table class="admin-table">
                         <thead>
                             <tr>
@@ -993,7 +1049,8 @@
     <div id="editOrderAddressModal" class="modal">
         <div class="modal-content">
             <span class="close-modal" onclick="closeModal('editOrderAddressModal')">&times;</span>
-            <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-map-location-dot" style="color:var(--primary)"></i> Edit Delivery Address</h3>
+            <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-map-location-dot" style="color:var(--primary)"></i>
+                Edit Delivery Address</h3>
             <form id="editOrderAddressForm" onsubmit="submitOrderAddressEdit(event)">
                 <input type="hidden" id="editOrderAddressId">
                 <div class="form-row">
@@ -1014,7 +1071,8 @@
                     <label>Detailed Delivery Drop-off Address</label>
                     <textarea id="editOrderAddress" required rows="2" placeholder="Street, landmark..."></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Update Address Details</button>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Update Address
+                    Details</button>
             </form>
         </div>
     </div>
@@ -1027,17 +1085,21 @@
             <form id="checkoutForm" onsubmit="submitPurchaseOrder(event)">
                 <input type="hidden" id="checkoutProdId">
                 <input type="hidden" id="checkoutUnitPrice">
-                <p id="checkoutProdName" style="font-weight:700; font-size:18px; margin-bottom: 5px; color:var(--primary);"></p>
+                <p id="checkoutProdName"
+                    style="font-weight:700; font-size:18px; margin-bottom: 5px; color:var(--primary);"></p>
                 <p id="checkoutProdPrice" style="font-weight:600; margin-bottom: 15px; color:var(--gray);"></p>
-                
+
                 <div class="form-group">
                     <label>Quantity to Purchase</label>
-                    <input type="number" step="0.01" id="checkoutQty" placeholder="e.g. 50" required oninput="calculateCheckoutTotal()">
-                    <span id="checkoutMaxQty" style="font-size:12px; color:var(--gray); display:block; margin-top:4px;"></span>
+                    <input type="number" step="0.01" id="checkoutQty" placeholder="e.g. 50" required
+                        oninput="calculateCheckoutTotal()">
+                    <span id="checkoutMaxQty"
+                        style="font-size:12px; color:var(--gray); display:block; margin-top:4px;"></span>
                 </div>
                 <div class="form-group">
                     <label>Total Price (₹)</label>
-                    <input type="text" id="checkoutTotalPrice" readonly style="background:#e2e8f0; font-weight:700; color:var(--primary-dark)">
+                    <input type="text" id="checkoutTotalPrice" readonly
+                        style="background:#e2e8f0; font-weight:700; color:var(--primary-dark)">
                 </div>
                 <div class="form-group">
                     <label>Confirm Delivery Location (Regions)</label>
@@ -1047,9 +1109,11 @@
                 </div>
                 <div class="form-group">
                     <label>Detailed Delivery Drop-off Address</label>
-                    <textarea id="checkoutAddress" required rows="2" placeholder="Street details, landmarks..."></textarea>
+                    <textarea id="checkoutAddress" required rows="2"
+                        placeholder="Street details, landmarks..."></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Place Order & Pay</button>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Place Order &
+                    Pay</button>
             </form>
         </div>
     </div>
@@ -1280,22 +1344,22 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ phone: phone, password: password })
             })
-            .then(res => {
-                if (res.status === 200) {
-                    return res.json();
-                } else if (res.status === 401) {
-                    throw new Error("Incorrect password. Please try again.");
-                } else {
-                    throw new Error("User phone number not registered. Please sign up.");
-                }
-            })
-            .then(profile => {
-                currentUser = profile;
-                enterApplication();
-            })
-            .catch(err => {
-                alert(err.message);
-            });
+                .then(res => {
+                    if (res.status === 200) {
+                        return res.json();
+                    } else if (res.status === 401) {
+                        throw new Error("Incorrect password. Please try again.");
+                    } else {
+                        throw new Error("User phone number not registered. Please sign up.");
+                    }
+                })
+                .then(profile => {
+                    currentUser = profile;
+                    enterApplication();
+                })
+                .catch(err => {
+                    alert(err.message);
+                });
         }
 
         // Signup Handler
@@ -1317,23 +1381,23 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.status === 201) {
-                    return res.json();
-                } else {
-                    throw new Error("Registration failed. Try again.");
-                }
-            })
-            .then(profile => {
-                alert("Account created successfully!");
-                // Clear the signup form fields
-                document.getElementById("signupActualForm").reset();
-                currentUser = profile;
-                enterApplication();
-            })
-            .catch(err => {
-                alert(err.message);
-            });
+                .then(res => {
+                    if (res.status === 201) {
+                        return res.json();
+                    } else {
+                        throw new Error("Registration failed. Try again.");
+                    }
+                })
+                .then(profile => {
+                    alert("Account created successfully!");
+                    // Clear the signup form fields
+                    document.getElementById("signupActualForm").reset();
+                    currentUser = profile;
+                    enterApplication();
+                })
+                .catch(err => {
+                    alert(err.message);
+                });
         }
 
         function loadProfilePage() {
@@ -1344,6 +1408,19 @@
             document.getElementById("profileSummaryLocation").innerText = `${currentUser.region} • ${currentUser.district} • ${currentUser.municipality}`;
             document.getElementById("profileSummaryAddress").innerText = currentUser.addressDetails;
 
+            // Load saved profile photo from localStorage
+            const savedPhoto = localStorage.getItem(`profilePhoto_${currentUser.id}`);
+            const imgEl = document.getElementById("profilePhotoPreview");
+            const iconEl = document.getElementById("profilePhotoIcon");
+            if (savedPhoto) {
+                imgEl.src = savedPhoto;
+                imgEl.style.display = "block";
+                iconEl.style.display = "none";
+            } else {
+                imgEl.style.display = "none";
+                iconEl.style.display = "block";
+            }
+
             // Form input values
             document.getElementById("profilePageName").value = currentUser.fullName;
             document.getElementById("profilePagePhone").value = currentUser.phone;
@@ -1352,6 +1429,35 @@
             document.getElementById("profilePageDistrict").value = currentUser.district;
             document.getElementById("profilePageMunicipality").value = currentUser.municipality;
             document.getElementById("profilePageAddress").value = currentUser.addressDetails;
+        }
+
+        function handleProfilePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Max size check: 5MB
+            if (file.size > 5 * 1024 * 1024) {
+                alert("Image is too large. Please choose a photo under 5MB.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+
+                // Save to localStorage keyed by user ID
+                localStorage.setItem(`profilePhoto_${currentUser.id}`, dataUrl);
+
+                // Show preview immediately
+                const imgEl = document.getElementById("profilePhotoPreview");
+                const iconEl = document.getElementById("profilePhotoIcon");
+                imgEl.src = dataUrl;
+                imgEl.style.display = "block";
+                iconEl.style.display = "none";
+
+                alert("Profile photo updated successfully!");
+            };
+            reader.readAsDataURL(file);
         }
 
         function submitProfileEditPage(e) {
@@ -1374,21 +1480,21 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    return res.json();
-                } else {
-                    throw new Error("Failed to update profile details.");
-                }
-            })
-            .then(updatedProfile => {
-                currentUser = updatedProfile;
-                alert("Profile details updated successfully!");
-                enterApplication();
-            })
-            .catch(err => {
-                alert(err.message);
-            });
+                .then(res => {
+                    if (res.ok) {
+                        return res.json();
+                    } else {
+                        throw new Error("Failed to update profile details.");
+                    }
+                })
+                .then(updatedProfile => {
+                    currentUser = updatedProfile;
+                    alert("Profile details updated successfully!");
+                    enterApplication();
+                })
+                .catch(err => {
+                    alert(err.message);
+                });
         }
 
         // Enter application post authentication
@@ -1438,7 +1544,7 @@
             currentUser = null;
             document.getElementById("appContainer").style.display = "none";
             document.getElementById("authContainer").style.display = "flex";
-            
+
             // Clear credentials input fields
             document.getElementById("loginPhone").value = "";
             document.getElementById("loginPassword").value = "";
@@ -1463,7 +1569,7 @@
             document.getElementById(id).style.display = 'flex';
         }
         document.querySelectorAll('.modal').forEach(m => {
-            m.addEventListener('click', function(e) {
+            m.addEventListener('click', function (e) {
                 if (e.target === m) closeModal(m.id);
             });
         });
@@ -1517,8 +1623,8 @@
                                     </button>
                                 ` : ''}
                                 ${currentUser.id === p.farmerId ? `
-                                    <button class="btn btn-secondary" onclick="toggleStockStatus('${p.id}')" style="width:100%; margin-top:15px; justify-content:center; color:${p.status === 'AVAILABLE' ? '#e53e3e':'green'}; border-color:${p.status === 'AVAILABLE' ? '#e53e3e':'green'};">
-                                        <i class="fa-solid ${p.status === 'AVAILABLE' ? 'fa-ban':'fa-circle-check'}"></i> ${p.status === 'AVAILABLE' ? 'Mark Out of Stock' : 'Mark In Stock'}
+                                    <button class="btn btn-secondary" onclick="toggleStockStatus('${p.id}')" style="width:100%; margin-top:15px; justify-content:center; color:${p.status === 'AVAILABLE' ? '#e53e3e' : 'green'}; border-color:${p.status === 'AVAILABLE' ? '#e53e3e' : 'green'};">
+                                        <i class="fa-solid ${p.status === 'AVAILABLE' ? 'fa-ban' : 'fa-circle-check'}"></i> ${p.status === 'AVAILABLE' ? 'Mark Out of Stock' : 'Mark In Stock'}
                                     </button>
                                 ` : ''}
                                 ${currentUser.id !== p.farmerId && p.status !== 'AVAILABLE' ? `
@@ -1540,14 +1646,14 @@
             fetch(`${API_BASE}/products/${prodId}/toggle-stock`, {
                 method: 'POST'
             })
-            .then(res => {
-                if (res.ok) {
-                    alert("Stock status toggled!");
-                    loadMarketplace();
-                    loadDashboard();
-                    loadAdminPanel();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        alert("Stock status toggled!");
+                        loadMarketplace();
+                        loadDashboard();
+                        loadAdminPanel();
+                    }
+                });
         }
 
         async function submitListing(e) {
@@ -1575,16 +1681,16 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    closeModal('addListingModal');
-                    document.getElementById("addListingForm").reset();
-                    loadMarketplace();
-                    loadAdminPanel();
-                } else {
-                    alert("Error adding product listing.");
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        closeModal('addListingModal');
+                        document.getElementById("addListingForm").reset();
+                        loadMarketplace();
+                        loadAdminPanel();
+                    } else {
+                        alert("Error adding product listing.");
+                    }
+                });
         }
 
         // Checkout modal popup
@@ -1597,7 +1703,7 @@
             document.getElementById("checkoutQty").max = maxQty;
             document.getElementById("checkoutQty").value = "";
             document.getElementById("checkoutTotalPrice").value = "₹0.00";
-            
+
             // Auto fill delivery settings from Buyer profile details
             document.getElementById("checkoutRegion").value = currentUser.region;
             document.getElementById("checkoutDistrict").value = currentUser.district;
@@ -1611,7 +1717,7 @@
             const price = parseFloat(document.getElementById("checkoutUnitPrice").value);
             const qty = parseFloat(document.getElementById("checkoutQty").value) || 0;
             const max = parseFloat(document.getElementById("checkoutQty").max);
-            
+
             if (qty > max) {
                 alert("Quantity exceeds stock availability!");
                 document.getElementById("checkoutQty").value = max;
@@ -1625,7 +1731,7 @@
             e.preventDefault();
             const prodId = document.getElementById("checkoutProdId").value;
             const qty = parseFloat(document.getElementById("checkoutQty").value);
-            
+
             const payload = {
                 buyerId: currentUser.id,
                 deliveryRegion: document.getElementById("checkoutRegion").value,
@@ -1645,17 +1751,17 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    closeModal('checkoutModal');
-                    alert("Order placed successfully! The farmer is processing your delivery.");
-                    loadMarketplace();
-                    loadDashboard();
-                    loadAdminPanel();
-                } else {
-                    res.text().then(txt => alert("Order failed: " + txt));
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        closeModal('checkoutModal');
+                        alert("Order placed successfully! The farmer is processing your delivery.");
+                        loadMarketplace();
+                        loadDashboard();
+                        loadAdminPanel();
+                    } else {
+                        res.text().then(txt => alert("Order failed: " + txt));
+                    }
+                });
         }
 
         // ------------------------------------------
@@ -1677,20 +1783,20 @@
                         const card = document.createElement("div");
                         card.className = "card";
                         const availabilityTag = eq.isAvailable ? "Available" : "Rented";
-                        
+
                         card.innerHTML = `
                             <div class="card-img" style="background-image: url('${eq.imageUrl || 'https://images.unsplash.com/photo-1592919505780-303950717480?w=500&q=80'}')">
-                                <span class="card-tag" style="background-color: ${eq.isAvailable ? 'green':'red'}; color:white">${availabilityTag}</span>
+                                <span class="card-tag" style="background-color: ${eq.isAvailable ? 'green' : 'red'}; color:white">${availabilityTag}</span>
                             </div>
                             <div class="card-body">
                                 <h3 class="card-title">${eq.name}</h3>
                                 <p class="card-desc">${eq.description || 'No description available.'}</p>
                                 <div class="card-meta font-bold">
                                     <div class="card-price">₹${eq.rentalPricePerDay} / Day</div>
-                                    ${eq.isAvailable && currentUser.id !== eq.farmerId && currentUser.role !== 'ADMIN' ? 
-                                      `<button class="btn btn-primary" onclick="openBookingRequest('${eq.id}')" style="padding: 6px 12px; font-size:12px;">Book Now</button>` : 
-                                      `<div class="card-location"><i class="fa-solid fa-circle-check" style="color:green"></i> Shared tool</div>`
-                                    }
+                                    ${eq.isAvailable && currentUser.id !== eq.farmerId && currentUser.role !== 'ADMIN' ?
+                                `<button class="btn btn-primary" onclick="openBookingRequest('${eq.id}')" style="padding: 6px 12px; font-size:12px;">Book Now</button>` :
+                                `<div class="card-location"><i class="fa-solid fa-circle-check" style="color:green"></i> Shared tool</div>`
+                            }
                                 </div>
                             </div>
                         `;
@@ -1722,14 +1828,14 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    closeModal('addEquipmentModal');
-                    document.getElementById("addEquipmentForm").reset();
-                    loadEquipment();
-                    loadAdminPanel();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        closeModal('addEquipmentModal');
+                        document.getElementById("addEquipmentForm").reset();
+                        loadEquipment();
+                        loadAdminPanel();
+                    }
+                });
         }
 
         function openBookingRequest(eqId) {
@@ -1751,14 +1857,14 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    closeModal('bookingModal');
-                    alert("Rental request submitted successfully! Farmer can accept it in dashboard.");
-                    loadEquipment();
-                    loadDashboard();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        closeModal('bookingModal');
+                        alert("Rental request submitted successfully! Farmer can accept it in dashboard.");
+                        loadEquipment();
+                        loadDashboard();
+                    }
+                });
         }
 
         // ------------------------------------------
@@ -1780,7 +1886,7 @@
                         const card = document.createElement("div");
                         card.className = "card";
                         const isBarter = r.type === 'EXCHANGE';
-                        
+
                         let actionButtonHtml = "";
                         // If current logged user is not the owner
                         if (currentUser.id !== r.userId && currentUser.role !== 'ADMIN') {
@@ -1814,16 +1920,16 @@
 
                         card.innerHTML = `
                             <div class="card-img" style="background-image: url('${r.imageUrl || 'https://images.unsplash.com/photo-1595855759920-86582396756a?w=500&q=80'}')">
-                                <span class="card-tag" style="background-color: ${isBarter ? '#ff8f00':'#2e7d32'}; color:white">${r.type}</span>
+                                <span class="card-tag" style="background-color: ${isBarter ? '#ff8f00' : '#2e7d32'}; color:white">${r.type}</span>
                             </div>
                             <div class="card-body">
                                 <h3 class="card-title">${r.title}</h3>
                                 <p class="card-desc">${r.description || ''}</p>
                                 <p style="font-size:12px; color:var(--gray); margin-bottom:8px;">Qty: <b>${r.quantity}</b></p>
-                                ${isBarter ? 
-                                  `<p style="font-size:13px; color:var(--primary); font-weight:600;"><i class="fa-solid fa-right-left"></i> Needs: ${r.neededInReturn}</p>` : 
-                                  `<p style="font-size:13px; color:green; font-weight:600;"><i class="fa-solid fa-gift"></i> Free Donation</p>`
-                                }
+                                ${isBarter ?
+                                `<p style="font-size:13px; color:var(--primary); font-weight:600;"><i class="fa-solid fa-right-left"></i> Needs: ${r.neededInReturn}</p>` :
+                                `<p style="font-size:13px; color:green; font-weight:600;"><i class="fa-solid fa-gift"></i> Free Donation</p>`
+                            }
                                 ${actionButtonHtml}
                             </div>
                         `;
@@ -1838,13 +1944,13 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ requesterId: currentUser.id })
             })
-            .then(res => {
-                if (res.ok) {
-                    alert("Exchange / Adoption request submitted to owner!");
-                    loadResources();
-                    loadDashboard();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        alert("Exchange / Adoption request submitted to owner!");
+                        loadResources();
+                        loadDashboard();
+                    }
+                });
         }
 
         async function submitResource(e) {
@@ -1871,14 +1977,14 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    closeModal('addResourceModal');
-                    document.getElementById("addResourceForm").reset();
-                    loadResources();
-                    loadAdminPanel();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        closeModal('addResourceModal');
+                        document.getElementById("addResourceForm").reset();
+                        loadResources();
+                        loadAdminPanel();
+                    }
+                });
         }
 
         // ------------------------------------------
@@ -1900,7 +2006,7 @@
                         const card = document.createElement("div");
                         card.className = "post-card";
                         card.id = `post-${p.id}`;
-                        
+
                         card.innerHTML = `
                             <div class="post-header">
                                 <div class="avatar"><i class="fa-solid fa-user-check"></i></div>
@@ -1950,14 +2056,14 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    closeModal('addPostModal');
-                    document.getElementById("addPostForm").reset();
-                    loadCommunity();
-                    loadAdminPanel();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        closeModal('addPostModal');
+                        document.getElementById("addPostForm").reset();
+                        loadCommunity();
+                        loadAdminPanel();
+                    }
+                });
         }
 
         function likePost(postId) {
@@ -2016,12 +2122,12 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    input.value = "";
-                    loadComments(postId);
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        input.value = "";
+                        loadComments(postId);
+                    }
+                });
         }
 
         // ------------------------------------------
@@ -2057,7 +2163,7 @@
                                 </div>
                                 <div class="widget-icon"><i class="fa-solid fa-calendar-check"></i></div>
                             </div>
-                            <div class="widget" style="border-color: ${data.pendingBookings > 0 ? 'var(--accent)':'var(--border)'}">
+                            <div class="widget" style="border-color: ${data.pendingBookings > 0 ? 'var(--accent)' : 'var(--border)'}">
                                 <div class="widget-info">
                                     <h3>Pending Bookings</h3>
                                     <p>${data.pendingBookings}</p>
@@ -2065,13 +2171,13 @@
                                 <div class="widget-icon"><i class="fa-solid fa-clock" style="color:var(--accent)"></i></div>
                             </div>
                         `;
-                        
+
                         if (data.totalBookings > 0) {
                             loadFarmerBookingList();
                         }
                         loadFarmerResourceRequests();
                         loadFarmerOrdersList();
-                        
+
                         // Let unified Farmer role see crop purchases and machinery booked as well
                         loadBuyerBookingList();
                         loadBuyerOrdersList();
@@ -2126,15 +2232,15 @@
                     listContainer.style.marginTop = "15px";
                     listContainer.className = "card";
                     listContainer.style.padding = "20px";
-                    
+
                     let rows = "";
                     data.forEach(b => {
                         rows += `
                             <tr style="border-bottom:1px solid var(--border)">
-                                <td style="padding:10px 0;">${b.equipmentId.substring(0,8)}...</td>
+                                <td style="padding:10px 0;">${b.equipmentId.substring(0, 8)}...</td>
                                 <td>${b.startDate} to ${b.endDate}</td>
                                 <td>₹${b.totalAmount}</td>
-                                <td style="font-weight:600; color:${b.status==='PENDING' ? 'orange':'green'}">${b.status}</td>
+                                <td style="font-weight:600; color:${b.status === 'PENDING' ? 'orange' : 'green'}">${b.status}</td>
                                 <td>
                                     ${b.status === 'PENDING' ? `
                                         <button class="btn btn-primary" onclick="setBookingStatus('${b.id}', 'ACCEPTED')" style="padding:5px 10px; font-size:12px;">Accept</button>
@@ -2172,13 +2278,13 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: status })
             })
-            .then(res => {
-                if (res.ok) {
-                    alert(`Booking request ${status.toLowerCase()}!`);
-                    loadDashboard();
-                    loadEquipment();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        alert(`Booking request ${status.toLowerCase()}!`);
+                        loadDashboard();
+                        loadEquipment();
+                    }
+                });
         }
 
         function loadBuyerBookingList() {
@@ -2192,15 +2298,15 @@
                     listContainer.style.marginTop = "15px";
                     listContainer.className = "card";
                     listContainer.style.padding = "20px";
-                    
+
                     let rows = "";
                     data.forEach(b => {
                         rows += `
                             <tr style="border-bottom:1px solid var(--border)">
-                                <td style="padding:10px 0;">${b.equipmentId.substring(0,8)}...</td>
+                                <td style="padding:10px 0;">${b.equipmentId.substring(0, 8)}...</td>
                                 <td>${b.startDate} to ${b.endDate}</td>
                                 <td>₹${b.totalAmount}</td>
-                                <td style="font-weight:600; color:${b.status==='PENDING' ? 'orange':'green'}">${b.status}</td>
+                                <td style="font-weight:600; color:${b.status === 'PENDING' ? 'orange' : 'green'}">${b.status}</td>
                             </tr>
                         `;
                     });
@@ -2243,7 +2349,7 @@
                                 <td style="padding:10px 0;">${r.title}</td>
                                 <td>${r.type}</td>
                                 <td>${r.quantity}</td>
-                                <td style="font-weight:600; color:${r.status==='PENDING'?'orange':'green'}">${r.status}</td>
+                                <td style="font-weight:600; color:${r.status === 'PENDING' ? 'orange' : 'green'}">${r.status}</td>
                                 <td>
                                     ${r.status === 'PENDING' ? `
                                         <button class="btn btn-primary" onclick="setResourceStatus('${r.id}', 'ACCEPTED')" style="padding:5px 10px; font-size:12px;">Approve</button>
@@ -2279,13 +2385,13 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: status })
             })
-            .then(res => {
-                if (res.ok) {
-                    alert(`Resource request ${status.toLowerCase()}!`);
-                    loadDashboard();
-                    loadResources();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        alert(`Resource request ${status.toLowerCase()}!`);
+                        loadDashboard();
+                        loadResources();
+                    }
+                });
         }
 
         // Produce Sales Order Lists
@@ -2309,7 +2415,7 @@
                                 <td style="padding:10px 0;">${cropsList}</td>
                                 <td>₹${o.farmerSubtotal}</td>
                                 <td>${o.deliveryAddress}</td>
-                                <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange':'green'}">${o.status}</td>
+                                <td style="font-weight:600; color:${o.status === 'PENDING' ? 'orange' : 'green'}">${o.status}</td>
                                 <td>
                                     ${o.status === 'PENDING' ? `
                                         <button class="btn btn-primary" onclick="setOrderStatus('${o.orderId}', 'ACCEPTED')" style="padding:5px 10px; font-size:12px; background-color:green;">Accept</button>
@@ -2358,17 +2464,17 @@
                     let rows = "";
                     data.forEach(o => {
                         const isPending = o.status === 'PENDING';
-                        const actionButtons = isPending ? 
+                        const actionButtons = isPending ?
                             `<button class="btn btn-outline" style="padding: 4px 8px; font-size:11px; margin-right: 5px;" onclick="openEditOrderAddress('${o.id}', '${escapeHtml(o.deliveryAddress)}', '${escapeHtml(o.deliveryRegion)}', '${escapeHtml(o.deliveryDistrict)}', '${escapeHtml(o.deliveryMunicipality)}')"><i class="fa-solid fa-pen-to-square"></i> Edit Address</button>
-                             <button class="btn btn-outline" style="padding: 4px 8px; font-size:11px; color:#e53e3e; border-color:#e53e3e;" onclick="cancelPurchaseOrder('${o.id}')"><i class="fa-solid fa-ban"></i> Cancel</button>` : 
+                             <button class="btn btn-outline" style="padding: 4px 8px; font-size:11px; color:#e53e3e; border-color:#e53e3e;" onclick="cancelPurchaseOrder('${o.id}')"><i class="fa-solid fa-ban"></i> Cancel</button>` :
                             `<span style="color:var(--gray); font-size:11px;">No actions</span>`;
 
                         rows += `
                             <tr style="border-bottom:1px solid var(--border)">
-                                <td style="padding:10px 0;">${o.id.substring(0,8)}...</td>
+                                <td style="padding:10px 0;">${o.id.substring(0, 8)}...</td>
                                 <td>₹${o.totalAmount}</td>
                                 <td>${o.deliveryRegion} &bull; ${o.deliveryDistrict} &bull; ${o.deliveryMunicipality} &bull; ${o.deliveryAddress}</td>
-                                <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange' : o.status==='CANCELLED' ? 'red' : 'green'}">${o.status}</td>
+                                <td style="font-weight:600; color:${o.status === 'PENDING' ? 'orange' : o.status === 'CANCELLED' ? 'red' : 'green'}">${o.status}</td>
                                 <td>${actionButtons}</td>
                             </tr>
                         `;
@@ -2423,15 +2529,15 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => {
-                if (res.ok) {
-                    alert("Delivery address updated successfully!");
-                    closeModal("editOrderAddressModal");
-                    loadDashboard();
-                } else {
-                    alert("Failed to update address. Only pending orders can be edited.");
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        alert("Delivery address updated successfully!");
+                        closeModal("editOrderAddressModal");
+                        loadDashboard();
+                    } else {
+                        alert("Failed to update address. Only pending orders can be edited.");
+                    }
+                });
         }
 
         function escapeHtml(str) {
@@ -2450,12 +2556,12 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: status })
             })
-            .then(res => {
-                if (res.ok) {
-                    alert(`Order status updated to ${status.toLowerCase()}!`);
-                    loadDashboard();
-                }
-            });
+                .then(res => {
+                    if (res.ok) {
+                        alert(`Order status updated to ${status.toLowerCase()}!`);
+                        loadDashboard();
+                    }
+                });
         }
 
         // ------------------------------------------
@@ -2475,7 +2581,7 @@
                         const tr = document.createElement("tr");
                         tr.innerHTML = `
                             <td>${u.fullName}</td>
-                            <td><span class="user-role-badge" style="background:${u.role==='FARMER'?'var(--primary)':'var(--accent)'}">${u.role}</span></td>
+                            <td><span class="user-role-badge" style="background:${u.role === 'FARMER' ? 'var(--primary)' : 'var(--accent)'}">${u.role}</span></td>
                             <td>${u.phone}</td>
                             <td>${u.region} &bull; ${u.district} &bull; ${u.municipality}</td>
                             <td><button class="btn btn-danger" onclick="deleteUserAdmin('${u.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Delete</button></td>
@@ -2548,11 +2654,11 @@
                     data.forEach(o => {
                         const tr = document.createElement("tr");
                         tr.innerHTML = `
-                            <td>${o.id.substring(0,8)}...</td>
-                            <td>${o.buyerId.substring(0,8)}...</td>
+                            <td>${o.id.substring(0, 8)}...</td>
+                            <td>${o.buyerId.substring(0, 8)}...</td>
                             <td>₹${o.totalAmount}</td>
                             <td>${o.deliveryRegion} &bull; ${o.deliveryDistrict} &bull; ${o.deliveryAddress}</td>
-                            <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange' : o.status==='CANCELLED' ? 'red' : 'green'}">${o.status}</td>
+                            <td style="font-weight:600; color:${o.status === 'PENDING' ? 'orange' : o.status === 'CANCELLED' ? 'red' : 'green'}">${o.status}</td>
                             <td><button class="btn btn-danger" onclick="deleteOrderAdmin('${o.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Delete</button></td>
                         `;
                         tbody.appendChild(tr);
@@ -2568,12 +2674,12 @@
                     data.forEach(b => {
                         const tr = document.createElement("tr");
                         tr.innerHTML = `
-                            <td>${b.id.substring(0,8)}...</td>
-                            <td>${b.equipmentId.substring(0,8)}...</td>
-                            <td>${b.buyerId.substring(0,8)}...</td>
+                            <td>${b.id.substring(0, 8)}...</td>
+                            <td>${b.equipmentId.substring(0, 8)}...</td>
+                            <td>${b.buyerId.substring(0, 8)}...</td>
                             <td>${b.startDate} to ${b.endDate}</td>
                             <td>₹${b.totalAmount}</td>
-                            <td style="font-weight:600; color:${b.status==='PENDING' ? 'orange' : 'green'}">${b.status}</td>
+                            <td style="font-weight:600; color:${b.status === 'PENDING' ? 'orange' : 'green'}">${b.status}</td>
                             <td><button class="btn btn-danger" onclick="deleteBookingAdmin('${b.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Delete</button></td>
                         `;
                         tbody.appendChild(tr);
@@ -2657,4 +2763,5 @@
         }
     </script>
 </body>
+
 </html>
