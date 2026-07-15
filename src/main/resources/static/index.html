@@ -891,6 +891,77 @@
     <!-- MODALS -->
     <!-- ========================================== -->
 
+    <!-- Edit Farmer Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('editProfileModal')">&times;</span>
+            <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-user-pen" style="color:var(--primary)"></i> Edit Profile Details</h3>
+            <form id="editProfileForm" onsubmit="submitProfileEdit(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="editProfileName" required>
+                </div>
+                <div class="form-group">
+                    <label>Mobile Phone</label>
+                    <input type="text" id="editProfilePhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="editProfilePassword" placeholder="Enter password" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Region / State</label>
+                        <input type="text" id="editProfileRegion" required>
+                    </div>
+                    <div class="form-group">
+                        <label>District</label>
+                        <input type="text" id="editProfileDistrict" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Municipality / City</label>
+                    <input type="text" id="editProfileMunicipality" required>
+                </div>
+                <div class="form-group">
+                    <label>Physical/Pickup Address Details</label>
+                    <textarea id="editProfileAddress" required rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Save Profile Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Order Address Modal -->
+    <div id="editOrderAddressModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('editOrderAddressModal')">&times;</span>
+            <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-map-location-dot" style="color:var(--primary)"></i> Edit Delivery Address</h3>
+            <form id="editOrderAddressForm" onsubmit="submitOrderAddressEdit(event)">
+                <input type="hidden" id="editOrderAddressId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Region / State</label>
+                        <input type="text" id="editOrderRegion" required>
+                    </div>
+                    <div class="form-group">
+                        <label>District</label>
+                        <input type="text" id="editOrderDistrict" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Municipality / City</label>
+                    <input type="text" id="editOrderMunicipality" required>
+                </div>
+                <div class="form-group">
+                    <label>Detailed Delivery Drop-off Address</label>
+                    <textarea id="editOrderAddress" required rows="2" placeholder="Street, landmark..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Update Address Details</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Checkout / Crop Booking Modal -->
     <div id="checkoutModal" class="modal">
         <div class="modal-content">
@@ -1201,6 +1272,55 @@
                 // Clear the signup form fields
                 document.getElementById("signupActualForm").reset();
                 currentUser = profile;
+                enterApplication();
+            })
+            .catch(err => {
+                alert(err.message);
+            });
+        }
+
+        function openEditProfile() {
+            document.getElementById("editProfileName").value = currentUser.fullName;
+            document.getElementById("editProfilePhone").value = currentUser.phone;
+            document.getElementById("editProfilePassword").value = currentUser.password;
+            document.getElementById("editProfileRegion").value = currentUser.region;
+            document.getElementById("editProfileDistrict").value = currentUser.district;
+            document.getElementById("editProfileMunicipality").value = currentUser.municipality;
+            document.getElementById("editProfileAddress").value = currentUser.addressDetails;
+            openModal("editProfileModal");
+        }
+
+        function submitProfileEdit(e) {
+            e.preventDefault();
+            const payload = {
+                id: currentUser.id,
+                fullName: document.getElementById("editProfileName").value.trim(),
+                phone: document.getElementById("editProfilePhone").value.trim(),
+                password: document.getElementById("editProfilePassword").value.trim(),
+                region: document.getElementById("editProfileRegion").value.trim(),
+                district: document.getElementById("editProfileDistrict").value.trim(),
+                municipality: document.getElementById("editProfileMunicipality").value.trim(),
+                addressDetails: document.getElementById("editProfileAddress").value.trim(),
+                role: currentUser.role,
+                createdAt: currentUser.createdAt
+            };
+
+            fetch(`${API_BASE}/profiles`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (res.ok) {
+                    return res.json();
+                } else {
+                    throw new Error("Failed to update profile details.");
+                }
+            })
+            .then(updatedProfile => {
+                currentUser = updatedProfile;
+                alert("Profile details updated successfully!");
+                closeModal("editProfileModal");
                 enterApplication();
             })
             .catch(err => {
@@ -1852,6 +1972,7 @@
                 <p><b>Administrative Location:</b> ${currentUser.region} &bull; ${currentUser.district} &bull; ${currentUser.municipality}</p>
                 <p><b>Physical/Pickup Address:</b> ${currentUser.addressDetails}</p>
                 <p style="margin-top: 10px; font-size:12px; color:green; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> Privacy Secured: GPS location tracking is disabled for this profile.</p>
+                <button class="btn btn-outline" style="margin-top: 15px;" onclick="openEditProfile()"><i class="fa-solid fa-user-pen"></i> Edit Profile Details</button>
             `;
 
             const widgetsDiv = document.getElementById("dashboardWidgets");
@@ -2183,12 +2304,19 @@
 
                     let rows = "";
                     data.forEach(o => {
+                        const isPending = o.status === 'PENDING';
+                        const actionButtons = isPending ? 
+                            `<button class="btn btn-outline" style="padding: 4px 8px; font-size:11px; margin-right: 5px;" onclick="openEditOrderAddress('${o.id}', '${escapeHtml(o.deliveryAddress)}', '${escapeHtml(o.deliveryRegion)}', '${escapeHtml(o.deliveryDistrict)}', '${escapeHtml(o.deliveryMunicipality)}')"><i class="fa-solid fa-pen-to-square"></i> Edit Address</button>
+                             <button class="btn btn-outline" style="padding: 4px 8px; font-size:11px; color:#e53e3e; border-color:#e53e3e;" onclick="cancelPurchaseOrder('${o.id}')"><i class="fa-solid fa-ban"></i> Cancel</button>` : 
+                            `<span style="color:var(--gray); font-size:11px;">No actions</span>`;
+
                         rows += `
                             <tr style="border-bottom:1px solid var(--border)">
                                 <td style="padding:10px 0;">${o.id.substring(0,8)}...</td>
                                 <td>₹${o.totalAmount}</td>
-                                <td>${o.deliveryAddress}</td>
-                                <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange':'green'}">${o.status}</td>
+                                <td>${o.deliveryRegion} &bull; ${o.deliveryDistrict} &bull; ${o.deliveryMunicipality} &bull; ${o.deliveryAddress}</td>
+                                <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange' : o.status==='CANCELLED' ? 'red' : 'green'}">${o.status}</td>
+                                <td>${actionButtons}</td>
                             </tr>
                         `;
                     });
@@ -2202,6 +2330,7 @@
                                     <th>Total Paid</th>
                                     <th>Delivery Address</th>
                                     <th>Status</th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>${rows}</tbody>
@@ -2209,6 +2338,57 @@
                     `;
                     widgetsDiv.appendChild(listContainer);
                 });
+        }
+
+        function cancelPurchaseOrder(orderId) {
+            if (confirm("Are you sure you want to cancel this order?")) {
+                setOrderStatus(orderId, 'CANCELLED');
+            }
+        }
+
+        function openEditOrderAddress(orderId, address, region, district, municipality) {
+            document.getElementById("editOrderAddressId").value = orderId;
+            document.getElementById("editOrderRegion").value = region;
+            document.getElementById("editOrderDistrict").value = district;
+            document.getElementById("editOrderMunicipality").value = municipality;
+            document.getElementById("editOrderAddress").value = address;
+            openModal("editOrderAddressModal");
+        }
+
+        function submitOrderAddressEdit(e) {
+            e.preventDefault();
+            const orderId = document.getElementById("editOrderAddressId").value;
+            const payload = {
+                deliveryRegion: document.getElementById("editOrderRegion").value.trim(),
+                deliveryDistrict: document.getElementById("editOrderDistrict").value.trim(),
+                deliveryMunicipality: document.getElementById("editOrderMunicipality").value.trim(),
+                deliveryAddress: document.getElementById("editOrderAddress").value.trim()
+            };
+
+            fetch(`${API_BASE}/orders/${orderId}/address`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert("Delivery address updated successfully!");
+                    closeModal("editOrderAddressModal");
+                    loadDashboard();
+                } else {
+                    alert("Failed to update address. Only pending orders can be edited.");
+                }
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
         function setOrderStatus(orderId, status) {

@@ -549,6 +549,25 @@ public class ApiController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
+    @PutMapping("/orders/{orderId}/address")
+    public ResponseEntity<?> updateOrderAddress(@PathVariable UUID orderId, @RequestBody Map<String, String> payload) {
+        String newAddress = payload.get("deliveryAddress");
+        String newRegion = payload.get("deliveryRegion");
+        String newDistrict = payload.get("deliveryDistrict");
+        String newMunicipality = payload.get("deliveryMunicipality");
+
+        return orderRepository.findById(orderId).map(o -> {
+            if (!"PENDING".equalsIgnoreCase(o.getStatus())) {
+                return ResponseEntity.badRequest().body("Cannot update address of non-pending orders.");
+            }
+            if (newAddress != null) o.setDeliveryAddress(newAddress);
+            if (newRegion != null) o.setDeliveryRegion(newRegion);
+            if (newDistrict != null) o.setDeliveryDistrict(newDistrict);
+            if (newMunicipality != null) o.setDeliveryMunicipality(newMunicipality);
+            return ResponseEntity.ok(orderRepository.save(o));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
     // -----------------
     // ADMIN PANEL MODERATION MODULE
     // -----------------
