@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     municipality VARCHAR(100) NOT NULL,
     address_details TEXT NOT NULL,
     phone VARCHAR(20) NOT NULL,
+    password VARCHAR(100) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
 );
 

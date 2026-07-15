@@ -55,14 +55,14 @@ public class ApiController {
         // Create a default admin user if none exists
         UUID adminId = UUID.fromString("00000000-0000-0000-0000-000000000000");
         if (!profileRepository.existsById(adminId)) {
-            Profile admin = new Profile(adminId, "AgriLink Admin", "ADMIN", "Central", "District 1", "City Center", "Admin Office", "000-000-0000");
+            Profile admin = new Profile(adminId, "AgriLink Admin", "ADMIN", "Central", "District 1", "City Center", "Admin Office", "000-000-0000", "admin123");
             profileRepository.save(admin);
         }
 
         // Create a default farmer user for initial demo
         UUID farmerId = UUID.fromString("11111111-1111-1111-1111-111111111111");
         if (!profileRepository.existsById(farmerId)) {
-            Profile farmer = new Profile(farmerId, "Rajesh Kumar", "FARMER", "North Region", "Lalitpur", "Godawari", "Saraswati Farm, Ward 4", "9841234567");
+            Profile farmer = new Profile(farmerId, "Rajesh Kumar", "FARMER", "North Region", "Lalitpur", "Godawari", "Saraswati Farm, Ward 4", "9841234567", "rajesh123");
             profileRepository.save(farmer);
 
             // Seed sample products
@@ -131,9 +131,10 @@ public class ApiController {
             String municipality = payload.get("municipality");
             String addressDetails = payload.get("addressDetails");
             String phone = payload.get("phone");
+            String password = payload.get("password");
 
             UUID userId = UUID.randomUUID(); // Mock user ID (in Supabase this maps to auth.uid())
-            Profile profile = new Profile(userId, fullName, role, region, district, municipality, addressDetails, phone);
+            Profile profile = new Profile(userId, fullName, role, region, district, municipality, addressDetails, phone, password);
             Profile saved = profileRepository.save(profile);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
@@ -144,17 +145,32 @@ public class ApiController {
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> payload) {
         String phone = payload.get("phone");
+        String password = payload.get("password");
+        
         List<Profile> profiles = profileRepository.findAll();
         for (Profile p : profiles) {
             if (p.getPhone().equals(phone)) {
-                return ResponseEntity.ok(p);
+                if (p.getPassword().equals(password)) {
+                    return ResponseEntity.ok(p);
+                } else {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect password. Please try again.");
+                }
             }
         }
-        // Fallback: IfRajesh Kumar phone is searched, return his profile
+        
+        // Fallback for Rajesh
         if (phone != null && phone.contains("98412")) {
-            Optional<Profile> rajesh = profileRepository.findById(UUID.fromString("11111111-1111-1111-1111-111111111111"));
-            if (rajesh.isPresent()) return ResponseEntity.ok(rajesh.get());
+            Optional<Profile> rajeshOpt = profileRepository.findById(UUID.fromString("11111111-1111-1111-1111-111111111111"));
+            if (rajeshOpt.isPresent()) {
+                Profile rajesh = rajeshOpt.get();
+                if (rajesh.getPassword().equals(password)) {
+                    return ResponseEntity.ok(rajesh);
+                } else {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect password. Please try again.");
+                }
+            }
         }
+        
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not registered. Please sign up.");
     }
 

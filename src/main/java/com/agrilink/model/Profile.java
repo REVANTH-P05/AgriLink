@@ -32,12 +32,15 @@ public class Profile {
     @Column(nullable = false, length = 20)
     private String phone;
 
+    @Column(nullable = false, length = 100)
+    private String password;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private ZonedDateTime createdAt = ZonedDateTime.now();
 
     public Profile() {}
 
-    public Profile(UUID id, String fullName, String role, String region, String district, String municipality, String addressDetails, String phone) {
+    public Profile(UUID id, String fullName, String role, String region, String district, String municipality, String addressDetails, String phone, String password) {
         this.id = id;
         this.fullName = fullName;
         this.role = role;
@@ -46,6 +49,7 @@ public class Profile {
         this.municipality = municipality;
         this.addressDetails = addressDetails;
         this.phone = phone;
+        this.password = password;
     }
 
     // Getters and Setters
@@ -72,6 +76,9 @@ public class Profile {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 
     public ZonedDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(ZonedDateTime createdAt) { this.createdAt = createdAt; }
