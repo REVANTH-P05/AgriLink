@@ -737,6 +737,9 @@
                 <button class="nav-btn" onclick="switchView('dashboard')">
                     <i class="fa-solid fa-chart-line"></i> Dashboard
                 </button>
+                <button class="nav-btn" onclick="switchView('profile')">
+                    <i class="fa-solid fa-user"></i> My Profile
+                </button>
                 <button class="nav-btn" id="navAdminBtn" onclick="switchView('adminPanel')" style="display:none; color:#e53e3e;">
                     <i class="fa-solid fa-toolbox"></i> Admin Control
                 </button>
@@ -806,11 +809,71 @@
                 <div class="dash-row" id="dashboardWidgets">
                     <!-- Widgets injected here -->
                 </div>
+            </section>
 
-                <div class="card" style="padding: 25px; margin-top: 20px;">
-                    <h3 style="margin-bottom:15px;"><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> Active Account Profile Address</h3>
-                    <div id="dashboardProfileDetails">
-                        <!-- Text location fields -->
+            <!-- 5B. MY PROFILE VIEW -->
+            <section id="profileView" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">My Account Profile</h2>
+                </div>
+
+                <div class="dash-row" style="grid-template-columns: 1fr 1.5fr; gap: 20px;">
+                    <!-- Left: Profile Summary Card -->
+                    <div class="card" style="padding: 25px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: fit-content;">
+                        <div style="width: 100px; height: 100px; border-radius: 50%; background: #edf2f7; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; border: 3px solid var(--primary);">
+                            <i class="fa-solid fa-user-gear" style="font-size: 45px; color: var(--primary);"></i>
+                        </div>
+                        <h3 id="profileSummaryName" style="margin-bottom: 5px;">Farmer Name</h3>
+                        <span class="badge" style="background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block;" id="profileSummaryRole">FARMER</span>
+                        
+                        <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0; width: 100%;">
+                        
+                        <div style="text-align: left; font-size: 14px; color: var(--text); line-height: 1.8; width: 100%;">
+                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-phone" style="width:20px; color:var(--primary);"></i> <span id="profileSummaryPhone">9841234567</span></p>
+                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-map-location-dot" style="width:20px; color:var(--primary);"></i> <span id="profileSummaryLocation">Bagmati State</span></p>
+                            <p style="margin-bottom: 8px;"><i class="fa-solid fa-house-chimney" style="width:20px; color:var(--primary);"></i> <span id="profileSummaryAddress">Lalitpur Address</span></p>
+                            <p style="margin-top: 15px; font-size: 12px; color: green; font-weight: 700;"><i class="fa-solid fa-shield-halved"></i> GPS location tracking is disabled.</p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Edit Profile Card -->
+                    <div class="card" style="padding: 25px;">
+                        <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-user-pen" style="color:var(--primary)"></i> Update Profile Details</h3>
+                        <form id="profileEditPageForm" onsubmit="submitProfileEditPage(event)">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="profilePageName" required style="width:100%; box-sizing:border-box;">
+                            </div>
+                            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                                <div class="form-group">
+                                    <label>Mobile Phone</label>
+                                    <input type="text" id="profilePagePhone" required style="width:100%; box-sizing:border-box;">
+                                </div>
+                                <div class="form-group">
+                                    <label>Security Password</label>
+                                    <input type="password" id="profilePagePassword" required style="width:100%; box-sizing:border-box;">
+                                </div>
+                            </div>
+                            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:15px;">
+                                <div class="form-group">
+                                    <label>Region / State</label>
+                                    <input type="text" id="profilePageRegion" required style="width:100%; box-sizing:border-box;">
+                                </div>
+                                <div class="form-group">
+                                    <label>District</label>
+                                    <input type="text" id="profilePageDistrict" required style="width:100%; box-sizing:border-box;">
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-top:15px;">
+                                <label>Municipality / City</label>
+                                <input type="text" id="profilePageMunicipality" required style="width:100%; box-sizing:border-box;">
+                            </div>
+                            <div class="form-group" style="margin-top:15px;">
+                                <label>Physical/Pickup Address Details</label>
+                                <textarea id="profilePageAddress" required rows="3" style="width:100%; box-sizing:border-box; font-family:inherit; padding:10px; border-radius:6px; border:1px solid var(--border);"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding: 12px; margin-top:15px;">Save Profile Changes</button>
+                        </form>
                     </div>
                 </div>
             </section>
@@ -890,47 +953,6 @@
     <!-- ========================================== -->
     <!-- MODALS -->
     <!-- ========================================== -->
-
-    <!-- Edit Farmer Profile Modal -->
-    <div id="editProfileModal" class="modal">
-        <div class="modal-content">
-            <span class="close-modal" onclick="closeModal('editProfileModal')">&times;</span>
-            <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-user-pen" style="color:var(--primary)"></i> Edit Profile Details</h3>
-            <form id="editProfileForm" onsubmit="submitProfileEdit(event)">
-                <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" id="editProfileName" required>
-                </div>
-                <div class="form-group">
-                    <label>Mobile Phone</label>
-                    <input type="text" id="editProfilePhone" required>
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" id="editProfilePassword" placeholder="Enter password" required>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Region / State</label>
-                        <input type="text" id="editProfileRegion" required>
-                    </div>
-                    <div class="form-group">
-                        <label>District</label>
-                        <input type="text" id="editProfileDistrict" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Municipality / City</label>
-                    <input type="text" id="editProfileMunicipality" required>
-                </div>
-                <div class="form-group">
-                    <label>Physical/Pickup Address Details</label>
-                    <textarea id="editProfileAddress" required rows="2"></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Save Profile Changes</button>
-            </form>
-        </div>
-    </div>
 
     <!-- Edit Order Address Modal -->
     <div id="editOrderAddressModal" class="modal">
@@ -1279,28 +1301,35 @@
             });
         }
 
-        function openEditProfile() {
-            document.getElementById("editProfileName").value = currentUser.fullName;
-            document.getElementById("editProfilePhone").value = currentUser.phone;
-            document.getElementById("editProfilePassword").value = currentUser.password;
-            document.getElementById("editProfileRegion").value = currentUser.region;
-            document.getElementById("editProfileDistrict").value = currentUser.district;
-            document.getElementById("editProfileMunicipality").value = currentUser.municipality;
-            document.getElementById("editProfileAddress").value = currentUser.addressDetails;
-            openModal("editProfileModal");
+        function loadProfilePage() {
+            // Summary Card values
+            document.getElementById("profileSummaryName").innerText = currentUser.fullName;
+            document.getElementById("profileSummaryRole").innerText = currentUser.role;
+            document.getElementById("profileSummaryPhone").innerText = currentUser.phone;
+            document.getElementById("profileSummaryLocation").innerText = `${currentUser.region} • ${currentUser.district} • ${currentUser.municipality}`;
+            document.getElementById("profileSummaryAddress").innerText = currentUser.addressDetails;
+
+            // Form input values
+            document.getElementById("profilePageName").value = currentUser.fullName;
+            document.getElementById("profilePagePhone").value = currentUser.phone;
+            document.getElementById("profilePagePassword").value = currentUser.password;
+            document.getElementById("profilePageRegion").value = currentUser.region;
+            document.getElementById("profilePageDistrict").value = currentUser.district;
+            document.getElementById("profilePageMunicipality").value = currentUser.municipality;
+            document.getElementById("profilePageAddress").value = currentUser.addressDetails;
         }
 
-        function submitProfileEdit(e) {
+        function submitProfileEditPage(e) {
             e.preventDefault();
             const payload = {
                 id: currentUser.id,
-                fullName: document.getElementById("editProfileName").value.trim(),
-                phone: document.getElementById("editProfilePhone").value.trim(),
-                password: document.getElementById("editProfilePassword").value.trim(),
-                region: document.getElementById("editProfileRegion").value.trim(),
-                district: document.getElementById("editProfileDistrict").value.trim(),
-                municipality: document.getElementById("editProfileMunicipality").value.trim(),
-                addressDetails: document.getElementById("editProfileAddress").value.trim(),
+                fullName: document.getElementById("profilePageName").value.trim(),
+                phone: document.getElementById("profilePagePhone").value.trim(),
+                password: document.getElementById("profilePagePassword").value.trim(),
+                region: document.getElementById("profilePageRegion").value.trim(),
+                district: document.getElementById("profilePageDistrict").value.trim(),
+                municipality: document.getElementById("profilePageMunicipality").value.trim(),
+                addressDetails: document.getElementById("profilePageAddress").value.trim(),
                 role: currentUser.role,
                 createdAt: currentUser.createdAt
             };
@@ -1320,7 +1349,6 @@
             .then(updatedProfile => {
                 currentUser = updatedProfile;
                 alert("Profile details updated successfully!");
-                closeModal("editProfileModal");
                 enterApplication();
             })
             .catch(err => {
@@ -1366,6 +1394,7 @@
             loadResources();
             loadCommunity();
             loadDashboard();
+            loadProfilePage();
             loadAdminPanel();
             switchView('marketplace');
         }
@@ -1964,17 +1993,6 @@
         // 5. DASHBOARD & WORKFLOWS
         // ------------------------------------------
         function loadDashboard() {
-            // Render Profile Info
-            const profileDiv = document.getElementById("dashboardProfileDetails");
-            profileDiv.innerHTML = `
-                <p><b>Name:</b> ${currentUser.fullName}</p>
-                <p><b>Mobile Phone:</b> ${currentUser.phone}</p>
-                <p><b>Administrative Location:</b> ${currentUser.region} &bull; ${currentUser.district} &bull; ${currentUser.municipality}</p>
-                <p><b>Physical/Pickup Address:</b> ${currentUser.addressDetails}</p>
-                <p style="margin-top: 10px; font-size:12px; color:green; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> Privacy Secured: GPS location tracking is disabled for this profile.</p>
-                <button class="btn btn-outline" style="margin-top: 15px;" onclick="openEditProfile()"><i class="fa-solid fa-user-pen"></i> Edit Profile Details</button>
-            `;
-
             const widgetsDiv = document.getElementById("dashboardWidgets");
             widgetsDiv.innerHTML = "<p>Loading statistics...</p>";
 
