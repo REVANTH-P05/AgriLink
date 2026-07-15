@@ -11,3 +11,4 @@ target/
 .maven/
 restart_server.py
 server.log
+data/
