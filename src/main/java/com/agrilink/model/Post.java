@@ -24,7 +24,7 @@ public class Post {
     @Column(nullable = false, length = 50)
     private String category; // Crop Advice, Equipment, Marketplace, Irrigation, Livestock, General Discussion
 
-    @Column(name = "image_url", length = 512)
+    @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
 
     @Column(name = "likes_count")

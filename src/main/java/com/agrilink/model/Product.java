@@ -34,7 +34,7 @@ public class Product {
     @Column(name = "quantity_available", nullable = false, precision = 12, scale = 2)
     private BigDecimal quantityAvailable;
 
-    @Column(name = "image_url", length = 512)
+    @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
 
     @Column(nullable = false, length = 20)

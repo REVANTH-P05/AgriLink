@@ -33,8 +33,14 @@ public class Resource {
     @Column(name = "needed_in_return", length = 200)
     private String neededInReturn;
 
-    @Column(name = "image_url", length = 512)
+    @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
+
+    @Column(nullable = false, length = 20)
+    private String status = "PENDING"; // PENDING, ACCEPTED, REJECTED, COMPLETED
+
+    @Column(name = "requester_id")
+    private UUID requesterId;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private ZonedDateTime createdAt = ZonedDateTime.now();
@@ -68,6 +74,12 @@ public class Resource {
 
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public UUID getRequesterId() { return requesterId; }
+    public void setRequesterId(UUID requesterId) { this.requesterId = requesterId; }
 
     public ZonedDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(ZonedDateTime createdAt) { this.createdAt = createdAt; }

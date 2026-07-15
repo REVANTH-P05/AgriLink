@@ -309,6 +309,15 @@
             background-color: var(--light);
         }
 
+        .btn-danger {
+            background-color: #e53e3e;
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background-color: #c53030;
+        }
+
         /* Cards */
         .card {
             background: var(--white);
@@ -374,6 +383,7 @@
             border-top: 1px solid var(--border);
             padding-top: 15px;
             margin-top: auto;
+            gap: 10px;
         }
 
         .card-price {
@@ -427,6 +437,26 @@
             font-size: 36px;
             color: var(--primary);
             opacity: 0.8;
+        }
+
+        /* Admin tables */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .admin-table th {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 12px 15px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .admin-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
         }
 
         /* Community Forum CSS */
@@ -619,7 +649,7 @@
                     <div class="form-group">
                         <label><i class="fa-solid fa-lock"></i> Password</label>
                         <input type="password" id="loginPassword" placeholder="Enter password" required>
-                        <p style="font-size:12px; color:var(--gray); margin-top:5px;">Demo Note: Enter Rajesh's phone <b>9841234567</b> and password <b>rajesh123</b>.</p>
+                        <p style="font-size:12px; color:var(--gray); margin-top:5px;">Demo Note: Enter Rajesh's phone <b>9841234567</b> and password <b>rajesh123</b>, or Admin phone <b>000-000-0000</b> and password <b>admin123</b>.</p>
                     </div>
                     <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">Login Securely</button>
                 </form>
@@ -627,7 +657,7 @@
 
             <!-- Signup Form -->
             <div class="auth-form" id="signupFormSection">
-                <form onsubmit="handleSignupSubmit(event)">
+                <form id="signupActualForm" onsubmit="handleSignupSubmit(event)">
                     <div class="form-group">
                         <label>Full Name</label>
                         <input type="text" id="signupName" placeholder="e.g. Rajesh Kumar" required>
@@ -716,6 +746,9 @@
                 <button class="nav-btn" onclick="switchView('dashboard')">
                     <i class="fa-solid fa-chart-line"></i> Dashboard
                 </button>
+                <button class="nav-btn" id="navAdminBtn" onclick="switchView('adminPanel')" style="display:none; color:#e53e3e;">
+                    <i class="fa-solid fa-toolbox"></i> Admin Control
+                </button>
             </div>
         </nav>
 
@@ -791,12 +824,116 @@
                 </div>
             </section>
 
+            <!-- 6. ADMIN PANEL VIEW -->
+            <section id="adminPanelView" class="view-section">
+                <div class="section-header">
+                    <h2 class="section-title">Admin Moderation Console</h2>
+                </div>
+                
+                <div class="card" style="padding: 25px; margin-bottom:30px;">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-users" style="color:var(--primary)"></i> Platform Accounts</h3>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Phone</th>
+                                <th>Location (Region/City)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersList"></tbody>
+                    </table>
+                </div>
+
+                <div class="card" style="padding: 25px; margin-bottom:30px;">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-carrot" style="color:var(--primary)"></i> Produce Market Listings</h3>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Price</th>
+                                <th>Qty Available</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductsList"></tbody>
+                    </table>
+                </div>
+
+                <div class="card" style="padding: 25px; margin-bottom:30px;">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-tractor" style="color:var(--primary)"></i> Shared Equipment Listings</h3>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Rental Price</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminEquipmentList"></tbody>
+                    </table>
+                </div>
+
+                <div class="card" style="padding: 25px;">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-comments" style="color:var(--primary)"></i> Discussion Forum Threads</h3>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Likes</th>
+                                <th>Created At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminPostsList"></tbody>
+                    </table>
+                </div>
+            </section>
+
         </div>
     </div>
 
     <!-- ========================================== -->
     <!-- MODALS -->
     <!-- ========================================== -->
+
+    <!-- Checkout / Crop Booking Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('checkoutModal')">&times;</span>
+            <h3 style="margin-bottom: 20px;">Buy Crop Produce</h3>
+            <form id="checkoutForm" onsubmit="submitPurchaseOrder(event)">
+                <input type="hidden" id="checkoutProdId">
+                <input type="hidden" id="checkoutUnitPrice">
+                <p id="checkoutProdName" style="font-weight:700; font-size:18px; margin-bottom: 5px; color:var(--primary);"></p>
+                <p id="checkoutProdPrice" style="font-weight:600; margin-bottom: 15px; color:var(--gray);"></p>
+                
+                <div class="form-group">
+                    <label>Quantity to Purchase</label>
+                    <input type="number" step="0.01" id="checkoutQty" placeholder="e.g. 50" required oninput="calculateCheckoutTotal()">
+                    <span id="checkoutMaxQty" style="font-size:12px; color:var(--gray); display:block; margin-top:4px;"></span>
+                </div>
+                <div class="form-group">
+                    <label>Total Price (₹)</label>
+                    <input type="text" id="checkoutTotalPrice" readonly style="background:#e2e8f0; font-weight:700; color:var(--primary-dark)">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Delivery Location (Regions)</label>
+                    <input type="text" id="checkoutRegion" readonly style="background:#e2e8f0; margin-bottom:5px;">
+                    <input type="text" id="checkoutDistrict" readonly style="background:#e2e8f0; margin-bottom:5px;">
+                    <input type="text" id="checkoutMunicipality" readonly style="background:#e2e8f0;">
+                </div>
+                <div class="form-group">
+                    <label>Detailed Delivery Drop-off Address</label>
+                    <textarea id="checkoutAddress" required rows="2" placeholder="Street details, landmarks..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Place Order & Pay</button>
+            </form>
+        </div>
+    </div>
 
     <!-- Add Listing Modal -->
     <div id="addListingModal" class="modal">
@@ -836,8 +973,8 @@
                     <input type="number" id="pQty" placeholder="1000" required>
                 </div>
                 <div class="form-group">
-                    <label>Product Image URL</label>
-                    <input type="url" id="pImg" placeholder="https://..." value="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500&q=80">
+                    <label>Product Image File</label>
+                    <input type="file" id="pImgFile" accept="image/*" required>
                 </div>
                 <div class="form-group">
                     <label>Description</label>
@@ -872,8 +1009,8 @@
                     <input type="number" step="0.01" id="eqPrice" placeholder="1500.00" required>
                 </div>
                 <div class="form-group">
-                    <label>Equipment Image URL</label>
-                    <input type="url" id="eqImg" value="https://images.unsplash.com/photo-1592919505780-303950717480?w=500&q=80">
+                    <label>Equipment Image File</label>
+                    <input type="file" id="eqImgFile" accept="image/*" required>
                 </div>
                 <div class="form-group">
                     <label>Description</label>
@@ -919,8 +1056,8 @@
                     <input type="text" id="rQty" placeholder="e.g. 5 bags of 2kg" required>
                 </div>
                 <div class="form-group">
-                    <label>Image URL</label>
-                    <input type="url" id="rImg" value="https://images.unsplash.com/photo-1595855759920-86582396756a?w=500&q=80">
+                    <label>Image File</label>
+                    <input type="file" id="rImgFile" accept="image/*" required>
                 </div>
                 <div class="form-group">
                     <label>Description</label>
@@ -1003,6 +1140,16 @@
             }
         }
 
+        // Base64 File Reader helper
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
         // Login Handler
         function handleLoginSubmit(e) {
             e.preventDefault();
@@ -1060,6 +1207,8 @@
             })
             .then(profile => {
                 alert("Account created successfully!");
+                // Clear the signup form fields
+                document.getElementById("signupActualForm").reset();
                 currentUser = profile;
                 enterApplication();
             })
@@ -1074,14 +1223,26 @@
             document.getElementById("roleBadge").innerText = currentUser.role;
             document.getElementById("userNameBadge").innerText = currentUser.fullName;
 
+            const addListingBtn = document.getElementById("addListingBtn");
+            const addEquipmentBtn = document.getElementById("addEquipmentBtn");
+            const navAdminBtn = document.getElementById("navAdminBtn");
+
+            // Role controls
             if (currentUser.role === 'FARMER') {
                 document.getElementById("roleBadge").style.backgroundColor = 'var(--primary)';
-                document.getElementById("addListingBtn").style.display = 'inline-flex';
-                document.getElementById("addEquipmentBtn").style.display = 'inline-flex';
+                addListingBtn.style.display = 'inline-flex';
+                addEquipmentBtn.style.display = 'inline-flex';
+                navAdminBtn.style.display = 'none';
+            } else if (currentUser.role === 'ADMIN') {
+                document.getElementById("roleBadge").style.backgroundColor = '#e53e3e';
+                addListingBtn.style.display = 'none';
+                addEquipmentBtn.style.display = 'none';
+                navAdminBtn.style.display = 'inline-flex';
             } else {
                 document.getElementById("roleBadge").style.backgroundColor = 'var(--accent)';
-                document.getElementById("addListingBtn").style.display = 'none';
-                document.getElementById("addEquipmentBtn").style.display = 'none';
+                addListingBtn.style.display = 'none';
+                addEquipmentBtn.style.display = 'none';
+                navAdminBtn.style.display = 'none';
             }
 
             // Show main screen
@@ -1094,6 +1255,7 @@
             loadResources();
             loadCommunity();
             loadDashboard();
+            loadAdminPanel();
             switchView('marketplace');
         }
 
@@ -1101,7 +1263,10 @@
             currentUser = null;
             document.getElementById("appContainer").style.display = "none";
             document.getElementById("authContainer").style.display = "flex";
+            
+            // Clear credentials input fields
             document.getElementById("loginPhone").value = "";
+            document.getElementById("loginPassword").value = "";
             switchAuthTab('login');
         }
 
@@ -1143,9 +1308,8 @@
         }
 
         // ------------------------------------------
-        // API DATA LOADERS
+        // 1. PRODUCE MARKETPLACE LOGIC
         // ------------------------------------------
-
         function loadMarketplace() {
             const grid = document.getElementById("productsGrid");
             grid.innerHTML = '<p style="color:var(--gray)">Loading listings...</p>';
@@ -1172,19 +1336,29 @@
                                     <div class="card-price">₹${p.pricePerUnit} / ${p.unit}</div>
                                     <div class="card-location"><i class="fa-solid fa-box-open"></i> Qty: ${p.quantityAvailable}</div>
                                 </div>
+                                ${currentUser.role === 'BUYER' && p.status === 'AVAILABLE' ? `
+                                    <button class="btn btn-primary" onclick="openCheckoutModal('${p.id}', '${p.title.replace(/'/g, "\\'")}', ${p.pricePerUnit}, ${p.quantityAvailable})" style="width:100%; margin-top:15px; justify-content:center;">
+                                        <i class="fa-solid fa-cart-shopping"></i> Buy Now
+                                    </button>
+                                ` : ''}
                             </div>
                         `;
                         grid.appendChild(card);
                     });
                 })
                 .catch(err => {
-                    grid.innerHTML = '<p style="color:red">Failed to load marketplace data from Spring Boot.</p>';
-                    console.error(err);
+                    grid.innerHTML = '<p style="color:red">Failed to load marketplace data.</p>';
                 });
         }
 
-        function submitListing(e) {
+        async function submitListing(e) {
             e.preventDefault();
+            const fileInput = document.getElementById("pImgFile");
+            let base64Img = "";
+            if (fileInput.files.length > 0) {
+                base64Img = await getBase64(fileInput.files[0]);
+            }
+
             const payload = {
                 farmerId: currentUser.id,
                 categoryId: parseInt(document.getElementById("pCategory").value),
@@ -1192,7 +1366,7 @@
                 pricePerUnit: parseFloat(document.getElementById("pPrice").value),
                 unit: document.getElementById("pUnit").value,
                 quantityAvailable: parseFloat(document.getElementById("pQty").value),
-                imageUrl: document.getElementById("pImg").value,
+                imageUrl: base64Img,
                 description: document.getElementById("pDesc").value,
                 status: "AVAILABLE"
             };
@@ -1207,12 +1381,87 @@
                     closeModal('addListingModal');
                     document.getElementById("addListingForm").reset();
                     loadMarketplace();
+                    loadAdminPanel();
                 } else {
                     alert("Error adding product listing.");
                 }
             });
         }
 
+        // Checkout modal popup
+        function openCheckoutModal(prodId, title, price, maxQty) {
+            document.getElementById("checkoutProdId").value = prodId;
+            document.getElementById("checkoutUnitPrice").value = price;
+            document.getElementById("checkoutProdName").innerText = title;
+            document.getElementById("checkoutProdPrice").innerText = `Rate: ₹${price} per unit`;
+            document.getElementById("checkoutMaxQty").innerText = `Available: ${maxQty} units max`;
+            document.getElementById("checkoutQty").max = maxQty;
+            document.getElementById("checkoutQty").value = "";
+            document.getElementById("checkoutTotalPrice").value = "₹0.00";
+            
+            // Auto fill delivery settings from Buyer profile details
+            document.getElementById("checkoutRegion").value = currentUser.region;
+            document.getElementById("checkoutDistrict").value = currentUser.district;
+            document.getElementById("checkoutMunicipality").value = currentUser.municipality;
+            document.getElementById("checkoutAddress").value = currentUser.addressDetails;
+
+            openModal('checkoutModal');
+        }
+
+        function calculateCheckoutTotal() {
+            const price = parseFloat(document.getElementById("checkoutUnitPrice").value);
+            const qty = parseFloat(document.getElementById("checkoutQty").value) || 0;
+            const max = parseFloat(document.getElementById("checkoutQty").max);
+            
+            if (qty > max) {
+                alert("Quantity exceeds stock availability!");
+                document.getElementById("checkoutQty").value = max;
+                document.getElementById("checkoutTotalPrice").value = `₹${(price * max).toFixed(2)}`;
+            } else {
+                document.getElementById("checkoutTotalPrice").value = `₹${(price * qty).toFixed(2)}`;
+            }
+        }
+
+        function submitPurchaseOrder(e) {
+            e.preventDefault();
+            const prodId = document.getElementById("checkoutProdId").value;
+            const qty = parseFloat(document.getElementById("checkoutQty").value);
+            
+            const payload = {
+                buyerId: currentUser.id,
+                deliveryRegion: document.getElementById("checkoutRegion").value,
+                deliveryDistrict: document.getElementById("checkoutDistrict").value,
+                deliveryMunicipality: document.getElementById("checkoutMunicipality").value,
+                deliveryAddress: document.getElementById("checkoutAddress").value,
+                items: [
+                    {
+                        productId: prodId,
+                        quantity: qty
+                    }
+                ]
+            };
+
+            fetch(`${API_BASE}/orders`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (res.ok) {
+                    closeModal('checkoutModal');
+                    alert("Order placed successfully! The farmer is processing your delivery.");
+                    loadMarketplace();
+                    loadDashboard();
+                    loadAdminPanel();
+                } else {
+                    res.text().then(txt => alert("Order failed: " + txt));
+                }
+            });
+        }
+
+        // ------------------------------------------
+        // 2. EQUIPMENT SHARING LOGIC
+        // ------------------------------------------
         function loadEquipment() {
             const grid = document.getElementById("equipmentGrid");
             grid.innerHTML = '<p style="color:var(--gray)">Loading equipment...</p>';
@@ -1237,7 +1486,7 @@
                             <div class="card-body">
                                 <h3 class="card-title">${eq.name}</h3>
                                 <p class="card-desc">${eq.description || 'No description available.'}</p>
-                                <div class="card-meta">
+                                <div class="card-meta font-bold">
                                     <div class="card-price">₹${eq.rentalPricePerDay} / Day</div>
                                     ${eq.isAvailable && currentUser.role === 'BUYER' ? 
                                       `<button class="btn btn-primary" onclick="openBookingRequest('${eq.id}')" style="padding: 6px 12px; font-size:12px;">Book Now</button>` : 
@@ -1251,14 +1500,20 @@
                 });
         }
 
-        function submitEquipment(e) {
+        async function submitEquipment(e) {
             e.preventDefault();
+            const fileInput = document.getElementById("eqImgFile");
+            let base64Img = "";
+            if (fileInput.files.length > 0) {
+                base64Img = await getBase64(fileInput.files[0]);
+            }
+
             const payload = {
                 farmerId: currentUser.id,
                 categoryId: parseInt(document.getElementById("eqCategory").value),
                 name: document.getElementById("eqName").value,
                 rentalPricePerDay: parseFloat(document.getElementById("eqPrice").value),
-                imageUrl: document.getElementById("eqImg").value,
+                imageUrl: base64Img,
                 description: document.getElementById("eqDesc").value,
                 isAvailable: true
             };
@@ -1273,6 +1528,7 @@
                     closeModal('addEquipmentModal');
                     document.getElementById("addEquipmentForm").reset();
                     loadEquipment();
+                    loadAdminPanel();
                 }
             });
         }
@@ -1301,10 +1557,14 @@
                     closeModal('bookingModal');
                     alert("Rental request submitted successfully! Farmer can accept it in dashboard.");
                     loadEquipment();
+                    loadDashboard();
                 }
             });
         }
 
+        // ------------------------------------------
+        // 3. RESOURCE EXCHANGE & ADOPT LOGIC
+        // ------------------------------------------
         function loadResources() {
             const grid = document.getElementById("resourcesGrid");
             grid.innerHTML = '<p style="color:var(--gray)">Loading resources...</p>';
@@ -1322,6 +1582,37 @@
                         card.className = "card";
                         const isBarter = r.type === 'EXCHANGE';
                         
+                        let actionButtonHtml = "";
+                        // If current logged user is not the owner
+                        if (currentUser.id !== r.userId && currentUser.role === 'BUYER') {
+                            if (r.status === 'PENDING' && !r.requesterId) {
+                                const actionText = isBarter ? "Request Barter Exchange" : "Adopt / Request Donation";
+                                actionButtonHtml = `
+                                    <button class="btn btn-primary" onclick="requestResource('${r.id}')" style="width:100%; margin-top:15px; justify-content:center;">
+                                        <i class="fa-solid fa-hand-holding-hand"></i> ${actionText}
+                                    </button>
+                                `;
+                            } else if (r.requesterId === currentUser.id) {
+                                actionButtonHtml = `
+                                    <div style="margin-top:15px; text-align:center; font-weight:700; color:orange; font-size:13px;">
+                                        <i class="fa-solid fa-spinner fa-spin"></i> Requested (Waiting Approval)
+                                    </div>
+                                `;
+                            } else if (r.status === 'ACCEPTED') {
+                                actionButtonHtml = `
+                                    <div style="margin-top:15px; text-align:center; font-weight:700; color:green; font-size:13px;">
+                                        <i class="fa-solid fa-circle-check"></i> Request Approved!
+                                    </div>
+                                `;
+                            }
+                        } else if (currentUser.id === r.userId) {
+                            actionButtonHtml = `
+                                <div style="margin-top:15px; text-align:center; font-weight:600; color:var(--gray); font-size:12px;">
+                                    <i class="fa-solid fa-user-check"></i> Your Posting
+                                </div>
+                            `;
+                        }
+
                         card.innerHTML = `
                             <div class="card-img" style="background-image: url('${r.imageUrl || 'https://images.unsplash.com/photo-1595855759920-86582396756a?w=500&q=80'}')">
                                 <span class="card-tag" style="background-color: ${isBarter ? '#ff8f00':'#2e7d32'}; color:white">${r.type}</span>
@@ -1334,6 +1625,7 @@
                                   `<p style="font-size:13px; color:var(--primary); font-weight:600;"><i class="fa-solid fa-right-left"></i> Needs: ${r.neededInReturn}</p>` : 
                                   `<p style="font-size:13px; color:green; font-weight:600;"><i class="fa-solid fa-gift"></i> Free Donation</p>`
                                 }
+                                ${actionButtonHtml}
                             </div>
                         `;
                         grid.appendChild(card);
@@ -1341,8 +1633,29 @@
                 });
         }
 
-        function submitResource(e) {
+        function requestResource(resId) {
+            fetch(`${API_BASE}/resources/${resId}/request`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ requesterId: currentUser.id })
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert("Exchange / Adoption request submitted to owner!");
+                    loadResources();
+                    loadDashboard();
+                }
+            });
+        }
+
+        async function submitResource(e) {
             e.preventDefault();
+            const fileInput = document.getElementById("rImgFile");
+            let base64Img = "";
+            if (fileInput.files.length > 0) {
+                base64Img = await getBase64(fileInput.files[0]);
+            }
+
             const payload = {
                 userId: currentUser.id,
                 categoryId: parseInt(document.getElementById("rCategory").value),
@@ -1350,7 +1663,7 @@
                 quantity: document.getElementById("rQty").value,
                 type: document.getElementById("rType").value,
                 neededInReturn: document.getElementById("rNeeded").value,
-                imageUrl: document.getElementById("rImg").value,
+                imageUrl: base64Img,
                 description: document.getElementById("rDesc").value
             };
 
@@ -1364,10 +1677,14 @@
                     closeModal('addResourceModal');
                     document.getElementById("addResourceForm").reset();
                     loadResources();
+                    loadAdminPanel();
                 }
             });
         }
 
+        // ------------------------------------------
+        // 4. COMMUNITY FORUM LOGIC
+        // ------------------------------------------
         function loadCommunity() {
             const feed = document.getElementById("postsFeed");
             feed.innerHTML = '<p style="color:var(--gray)">Loading forum posts...</p>';
@@ -1439,6 +1756,7 @@
                     closeModal('addPostModal');
                     document.getElementById("addPostForm").reset();
                     loadCommunity();
+                    loadAdminPanel();
                 }
             });
         }
@@ -1507,6 +1825,9 @@
             });
         }
 
+        // ------------------------------------------
+        // 5. DASHBOARD & WORKFLOWS
+        // ------------------------------------------
         function loadDashboard() {
             // Render Profile Info
             const profileDiv = document.getElementById("dashboardProfileDetails");
@@ -1518,7 +1839,6 @@
                 <p style="margin-top: 10px; font-size:12px; color:green; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> Privacy Secured: GPS location tracking is disabled for this profile.</p>
             `;
 
-            // Load widgets based on current selected role
             const widgetsDiv = document.getElementById("dashboardWidgets");
             widgetsDiv.innerHTML = "<p>Loading statistics...</p>";
 
@@ -1560,6 +1880,8 @@
                         if (data.totalBookings > 0) {
                             loadFarmerBookingList();
                         }
+                        loadFarmerResourceRequests();
+                        loadFarmerOrdersList();
                     });
             } else if (currentUser.role === 'BUYER') {
                 fetch(`${API_BASE}/dashboard/buyer/${currentUser.id}`)
@@ -1582,6 +1904,7 @@
                             </div>
                         `;
                         loadBuyerBookingList();
+                        loadBuyerOrdersList();
                     });
             } else {
                 fetch(`${API_BASE}/dashboard/admin`)
@@ -1590,14 +1913,14 @@
                         widgetsDiv.innerHTML = `
                             <div class="widget">
                                 <div class="widget-info">
-                                    <h3>Total Registered Users</h3>
+                                    <h3>Total Users</h3>
                                     <p>${data.totalUsers}</p>
                                 </div>
                                 <div class="widget-icon"><i class="fa-solid fa-users"></i></div>
                             </div>
                             <div class="widget">
                                 <div class="widget-info">
-                                    <h3>Total Marketplace Crops</h3>
+                                    <h3>Crop Offerings</h3>
                                     <p>${data.totalProducts}</p>
                                 </div>
                                 <div class="widget-icon"><i class="fa-solid fa-store"></i></div>
@@ -1611,7 +1934,7 @@
                             </div>
                             <div class="widget">
                                 <div class="widget-info">
-                                    <h3>Community Threads</h3>
+                                    <h3>Discussion Threads</h3>
                                     <p>${data.totalPosts}</p>
                                 </div>
                                 <div class="widget-icon"><i class="fa-solid fa-comments"></i></div>
@@ -1621,6 +1944,7 @@
             }
         }
 
+        // Equipment Bookings Manager
         function loadFarmerBookingList() {
             fetch(`${API_BASE}/equipment/bookings/farmer/${currentUser.id}`)
                 .then(res => res.json())
@@ -1654,7 +1978,7 @@
                     });
 
                     listContainer.innerHTML = `
-                        <h4 style="margin-bottom:12px;">Equipment Booking Action Requests</h4>
+                        <h4 style="margin-bottom:12px;"><i class="fa-solid fa-list-check" style="color:var(--primary)"></i> Equipment Booking Requests</h4>
                         <table style="width:100%; border-collapse:collapse; text-align:left; font-size:14px;">
                             <thead>
                                 <tr style="color:var(--gray); border-bottom:2px solid var(--border)">
@@ -1670,6 +1994,21 @@
                     `;
                     widgetsDiv.appendChild(listContainer);
                 });
+        }
+
+        function setBookingStatus(bookingId, status) {
+            fetch(`${API_BASE}/equipment/bookings/${bookingId}/status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: status })
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert(`Booking request ${status.toLowerCase()}!`);
+                    loadDashboard();
+                    loadEquipment();
+                }
+            });
         }
 
         function loadBuyerBookingList() {
@@ -1697,7 +2036,7 @@
                     });
 
                     listContainer.innerHTML = `
-                        <h4 style="margin-bottom:12px;">My Machinery Booking Requests</h4>
+                        <h4 style="margin-bottom:12px;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary)"></i> My Machinery Bookings</h4>
                         <table style="width:100%; border-collapse:collapse; text-align:left; font-size:14px;">
                             <thead>
                                 <tr style="color:var(--gray); border-bottom:2px solid var(--border)">
@@ -1714,19 +2053,311 @@
                 });
         }
 
-        function setBookingStatus(bookingId, status) {
-            fetch(`${API_BASE}/equipment/bookings/${bookingId}/status`, {
+        // Resource Requests Manager
+        function loadFarmerResourceRequests() {
+            fetch(`${API_BASE}/resources/incoming/${currentUser.id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length === 0) return;
+                    const widgetsDiv = document.getElementById("dashboardWidgets");
+                    const listContainer = document.createElement("div");
+                    listContainer.style.gridColumn = "1 / -1";
+                    listContainer.style.marginTop = "15px";
+                    listContainer.className = "card";
+                    listContainer.style.padding = "20px";
+
+                    let rows = "";
+                    data.forEach(r => {
+                        rows += `
+                            <tr style="border-bottom:1px solid var(--border)">
+                                <td style="padding:10px 0;">${r.title}</td>
+                                <td>${r.type}</td>
+                                <td>${r.quantity}</td>
+                                <td style="font-weight:600; color:${r.status==='PENDING'?'orange':'green'}">${r.status}</td>
+                                <td>
+                                    ${r.status === 'PENDING' ? `
+                                        <button class="btn btn-primary" onclick="setResourceStatus('${r.id}', 'ACCEPTED')" style="padding:5px 10px; font-size:12px;">Approve</button>
+                                        <button class="btn btn-secondary" onclick="setResourceStatus('${r.id}', 'REJECTED')" style="padding:5px 10px; font-size:12px;">Reject</button>
+                                    ` : `<span style="color:var(--gray)">Closed</span>`}
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    listContainer.innerHTML = `
+                        <h4 style="margin-bottom:12px;"><i class="fa-solid fa-gift" style="color:var(--primary)"></i> Barter / Adoption Requests</h4>
+                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:14px;">
+                            <thead>
+                                <tr style="color:var(--gray); border-bottom:2px solid var(--border)">
+                                    <th style="padding-bottom:8px;">Resource</th>
+                                    <th>Type</th>
+                                    <th>Qty</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    `;
+                    widgetsDiv.appendChild(listContainer);
+                });
+        }
+
+        function setResourceStatus(resId, status) {
+            fetch(`${API_BASE}/resources/${resId}/status`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: status })
             })
             .then(res => {
                 if (res.ok) {
-                    alert(`Booking request ${status.toLowerCase()}!`);
+                    alert(`Resource request ${status.toLowerCase()}!`);
                     loadDashboard();
-                    loadEquipment();
+                    loadResources();
                 }
             });
+        }
+
+        // Produce Sales Order Lists
+        function loadFarmerOrdersList() {
+            fetch(`${API_BASE}/orders/farmer/${currentUser.id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length === 0) return;
+                    const widgetsDiv = document.getElementById("dashboardWidgets");
+                    const listContainer = document.createElement("div");
+                    listContainer.style.gridColumn = "1 / -1";
+                    listContainer.style.marginTop = "15px";
+                    listContainer.className = "card";
+                    listContainer.style.padding = "20px";
+
+                    let rows = "";
+                    data.forEach(o => {
+                        let cropsList = o.items.map(item => `${item.title} (${item.quantity} units)`).join(', ');
+                        rows += `
+                            <tr style="border-bottom:1px solid var(--border)">
+                                <td style="padding:10px 0;">${cropsList}</td>
+                                <td>₹${o.farmerSubtotal}</td>
+                                <td>${o.deliveryAddress}</td>
+                                <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange':'green'}">${o.status}</td>
+                                <td>
+                                    ${o.status === 'PENDING' ? `
+                                        <button class="btn btn-primary" onclick="setOrderStatus('${o.orderId}', 'SHIPPED')" style="padding:5px 10px; font-size:12px;">Ship Order</button>
+                                    ` : o.status === 'SHIPPED' ? `
+                                        <button class="btn btn-secondary" onclick="setOrderStatus('${o.orderId}', 'COMPLETED')" style="padding:5px 10px; font-size:12px;">Delivered</button>
+                                    ` : `<span style="color:var(--gray)">Completed</span>`}
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    listContainer.innerHTML = `
+                        <h4 style="margin-bottom:12px;"><i class="fa-solid fa-truck-ramp-box" style="color:var(--primary)"></i> Crop Orders Received (Sales)</h4>
+                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:14px;">
+                            <thead>
+                                <tr style="color:var(--gray); border-bottom:2px solid var(--border)">
+                                    <th style="padding-bottom:8px;">Crop Produce</th>
+                                    <th>Subtotal</th>
+                                    <th>Ship To Address</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    `;
+                    widgetsDiv.appendChild(listContainer);
+                });
+        }
+
+        function loadBuyerOrdersList() {
+            fetch(`${API_BASE}/orders/buyer/${currentUser.id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length === 0) return;
+                    const widgetsDiv = document.getElementById("dashboardWidgets");
+                    const listContainer = document.createElement("div");
+                    listContainer.style.gridColumn = "1 / -1";
+                    listContainer.style.marginTop = "15px";
+                    listContainer.className = "card";
+                    listContainer.style.padding = "20px";
+
+                    let rows = "";
+                    data.forEach(o => {
+                        rows += `
+                            <tr style="border-bottom:1px solid var(--border)">
+                                <td style="padding:10px 0;">${o.id.substring(0,8)}...</td>
+                                <td>₹${o.totalAmount}</td>
+                                <td>${o.deliveryAddress}</td>
+                                <td style="font-weight:600; color:${o.status==='PENDING' ? 'orange':'green'}">${o.status}</td>
+                            </tr>
+                        `;
+                    });
+
+                    listContainer.innerHTML = `
+                        <h4 style="margin-bottom:12px;"><i class="fa-solid fa-basket-shopping" style="color:var(--primary)"></i> My Crop Purchase Orders</h4>
+                        <table style="width:100%; border-collapse:collapse; text-align:left; font-size:14px;">
+                            <thead>
+                                <tr style="color:var(--gray); border-bottom:2px solid var(--border)">
+                                    <th style="padding-bottom:8px;">Order ID</th>
+                                    <th>Total Paid</th>
+                                    <th>Delivery Address</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    `;
+                    widgetsDiv.appendChild(listContainer);
+                });
+        }
+
+        function setOrderStatus(orderId, status) {
+            fetch(`${API_BASE}/orders/${orderId}/status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: status })
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert(`Order status updated to ${status.toLowerCase()}!`);
+                    loadDashboard();
+                }
+            });
+        }
+
+        // ------------------------------------------
+        // 6. ADMIN CONTROL PANEL MODULE
+        // ------------------------------------------
+        function loadAdminPanel() {
+            if (!currentUser || currentUser.role !== 'ADMIN') return;
+
+            // Load Users List
+            fetch(`${API_BASE}/admin/users`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById("adminUsersList");
+                    tbody.innerHTML = "";
+                    data.forEach(u => {
+                        if (u.role === 'ADMIN') return; // Skip self
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${u.fullName}</td>
+                            <td><span class="user-role-badge" style="background:${u.role==='FARMER'?'var(--primary)':'var(--accent)'}">${u.role}</span></td>
+                            <td>${u.phone}</td>
+                            <td>${u.region} &bull; ${u.district} &bull; ${u.municipality}</td>
+                            <td><button class="btn btn-danger" onclick="deleteUserAdmin('${u.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Delete</button></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+
+            // Load Crops Listings List
+            fetch(`${API_BASE}/products`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById("adminProductsList");
+                    tbody.innerHTML = "";
+                    data.forEach(p => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${p.title}</td>
+                            <td>₹${p.pricePerUnit} / ${p.unit}</td>
+                            <td>${p.quantityAvailable}</td>
+                            <td>${p.status}</td>
+                            <td><button class="btn btn-danger" onclick="deleteProductAdmin('${p.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Moderated</button></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+
+            // Load Equipment Listings List
+            fetch(`${API_BASE}/equipment`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById("adminEquipmentList");
+                    tbody.innerHTML = "";
+                    data.forEach(e => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${e.name}</td>
+                            <td>₹${e.rentalPricePerDay} / Day</td>
+                            <td>${e.isAvailable ? 'Available' : 'Rented'}</td>
+                            <td><button class="btn btn-danger" onclick="deleteEquipmentAdmin('${e.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Delete</button></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+
+            // Load Forums posts List
+            fetch(`${API_BASE}/posts`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById("adminPostsList");
+                    tbody.innerHTML = "";
+                    data.forEach(p => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td>${p.title}</td>
+                            <td>${p.likesCount} Likes</td>
+                            <td>${p.createdAt}</td>
+                            <td><button class="btn btn-danger" onclick="deletePostAdmin('${p.id}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash-can"></i> Moderate</button></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+
+        function deleteUserAdmin(userId) {
+            if (confirm("Are you sure you want to delete this user profile? All corresponding listings will be deleted.")) {
+                fetch(`${API_BASE}/admin/users/${userId}`, { method: 'DELETE' }).then(res => {
+                    if (res.ok) {
+                        alert("User profile deleted.");
+                        loadAdminPanel();
+                        loadMarketplace();
+                        loadEquipment();
+                        loadResources();
+                        loadCommunity();
+                        loadDashboard();
+                    }
+                });
+            }
+        }
+
+        function deleteProductAdmin(prodId) {
+            if (confirm("Delete this marketplace listing?")) {
+                fetch(`${API_BASE}/admin/products/${prodId}`, { method: 'DELETE' }).then(res => {
+                    if (res.ok) {
+                        loadAdminPanel();
+                        loadMarketplace();
+                        loadDashboard();
+                    }
+                });
+            }
+        }
+
+        function deleteEquipmentAdmin(eqId) {
+            if (confirm("Delete this shared machinery tool listing?")) {
+                fetch(`${API_BASE}/admin/equipment/${eqId}`, { method: 'DELETE' }).then(res => {
+                    if (res.ok) {
+                        loadAdminPanel();
+                        loadEquipment();
+                        loadDashboard();
+                    }
+                });
+            }
+        }
+
+        function deletePostAdmin(postId) {
+            if (confirm("Delete this community post?")) {
+                fetch(`${API_BASE}/admin/posts/${postId}`, { method: 'DELETE' }).then(res => {
+                    if (res.ok) {
+                        loadAdminPanel();
+                        loadCommunity();
+                        loadDashboard();
+                    }
+                });
+            }
         }
     </script>
 </body>

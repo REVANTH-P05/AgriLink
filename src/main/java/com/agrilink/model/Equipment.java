@@ -28,7 +28,7 @@ public class Equipment {
     @Column(name = "rental_price_per_day", nullable = false, precision = 12, scale = 2)
     private BigDecimal rentalPricePerDay;
 
-    @Column(name = "image_url", length = 512)
+    @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
 
     @Column(name = "is_available", nullable = false)

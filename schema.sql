@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS public.products (
     price_per_unit NUMERIC(12,2) NOT NULL CHECK (price_per_unit >= 0),
     unit VARCHAR(20) NOT NULL CHECK (unit IN ('KG', 'TON', 'BAG', 'BOX', 'PIECE')),
     quantity_available NUMERIC(12,2) NOT NULL CHECK (quantity_available >= 0),
-    image_url VARCHAR(512),
+    image_url TEXT, -- Changed to TEXT for Base64 storage
     status VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE' CHECK (status IN ('AVAILABLE', 'SOLD_OUT', 'ARCHIVED')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
 );
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS public.equipment (
     name VARCHAR(200) NOT NULL,
     description TEXT,
     rental_price_per_day NUMERIC(12,2) NOT NULL CHECK (rental_price_per_day >= 0),
-    image_url VARCHAR(512),
+    image_url TEXT, -- Changed to TEXT for Base64 storage
     is_available BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
 );
@@ -126,7 +126,9 @@ CREATE TABLE IF NOT EXISTS public.resources (
     quantity VARCHAR(100) NOT NULL,
     type VARCHAR(20) NOT NULL CHECK (type IN ('EXCHANGE', 'DONATION')),
     needed_in_return VARCHAR(200), -- Nullable, only relevant if type is EXCHANGE
-    image_url VARCHAR(512),
+    image_url TEXT, -- Changed to TEXT for Base64 storage
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACCEPTED', 'REJECTED', 'COMPLETED')),
+    requester_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
 );
 
@@ -138,7 +140,7 @@ CREATE TABLE IF NOT EXISTS public.posts (
     title VARCHAR(200) NOT NULL,
     content TEXT NOT NULL,
     category VARCHAR(50) NOT NULL CHECK (category IN ('Crop Advice', 'Equipment', 'Marketplace', 'Irrigation', 'Livestock', 'General Discussion')),
-    image_url VARCHAR(512),
+    image_url TEXT, -- Changed to TEXT for Base64 storage
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
 );
 
@@ -158,4 +160,28 @@ CREATE TABLE IF NOT EXISTS public.likes (
     post_id UUID REFERENCES public.posts(id) ON DELETE CASCADE,
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
     PRIMARY KEY (post_id, user_id)
+);
+
+
+-- 12. Orders Table
+CREATE TABLE IF NOT EXISTS public.orders (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    buyer_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
+    status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+    total_amount NUMERIC(12,2) NOT NULL CHECK (total_amount >= 0),
+    delivery_region VARCHAR(100) NOT NULL,
+    delivery_district VARCHAR(100) NOT NULL,
+    delivery_municipality VARCHAR(100) NOT NULL,
+    delivery_address TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+);
+
+
+-- 13. Order Items Table
+CREATE TABLE IF NOT EXISTS public.order_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
+    product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE RESTRICT,
+    quantity NUMERIC(12,2) NOT NULL CHECK (quantity > 0),
+    price_at_purchase NUMERIC(12,2) NOT NULL CHECK (price_at_purchase >= 0)
 );

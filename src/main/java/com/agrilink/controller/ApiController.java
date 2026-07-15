@@ -27,6 +27,8 @@ public class ApiController {
     @Autowired private ResourceCategoryRepository resourceCategoryRepository;
     @Autowired private PostRepository postRepository;
     @Autowired private CommentRepository commentRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private OrderItemRepository orderItemRepository;
 
     // Seed default categories and sample listings on application startup
     @PostConstruct
@@ -329,7 +331,226 @@ public class ApiController {
     @PostMapping("/resources")
     public ResponseEntity<Resource> addResource(@RequestBody Resource resource) {
         resource.setId(UUID.randomUUID());
+        resource.setStatus("PENDING");
         return ResponseEntity.status(HttpStatus.CREATED).body(resourceRepository.save(resource));
+    }
+
+    @PostMapping("/resources/{resourceId}/request")
+    public ResponseEntity<Resource> requestResource(@PathVariable UUID resourceId, @RequestBody Map<String, String> payload) {
+        UUID requesterId = UUID.fromString(payload.get("requesterId"));
+        return resourceRepository.findById(resourceId).map(r -> {
+            r.setStatus("PENDING");
+            r.setRequesterId(requesterId);
+            return ResponseEntity.ok(resourceRepository.save(r));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/resources/{resourceId}/status")
+    public ResponseEntity<Resource> updateResourceStatus(@PathVariable UUID resourceId, @RequestBody Map<String, String> payload) {
+        String status = payload.get("status");
+        return resourceRepository.findById(resourceId).map(r -> {
+            r.setStatus(status);
+            if ("REJECTED".equalsIgnoreCase(status)) {
+                r.setRequesterId(null);
+            }
+            return ResponseEntity.ok(resourceRepository.save(r));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/resources/incoming/{userId}")
+    public ResponseEntity<List<Resource>> getIncomingResourceRequests(@PathVariable UUID userId) {
+        List<Resource> all = resourceRepository.findAll();
+        List<Resource> requests = new ArrayList<>();
+        for (Resource r : all) {
+            if (r.getUserId().equals(userId) && r.getRequesterId() != null) {
+                requests.add(r);
+            }
+        }
+        return ResponseEntity.ok(requests);
+    }
+
+    // -----------------
+    // MARKETPLACE (ORDERS) MODULE
+    // -----------------
+
+    @PostMapping("/orders")
+    public ResponseEntity<?> placeOrder(@RequestBody Map<String, Object> payload) {
+        try {
+            UUID buyerId = UUID.fromString((String) payload.get("buyerId"));
+            String region = (String) payload.get("deliveryRegion");
+            String district = (String) payload.get("deliveryDistrict");
+            String municipality = (String) payload.get("deliveryMunicipality");
+            String address = (String) payload.get("deliveryAddress");
+
+            List<Map<String, Object>> items = (List<Map<String, Object>>) payload.get("items");
+            if (items == null || items.isEmpty()) {
+                return ResponseEntity.badRequest().body("No items in order");
+            }
+
+            BigDecimal totalAmount = BigDecimal.ZERO;
+            List<OrderItem> orderItemsToSave = new ArrayList<>();
+
+            // Verify crop quantities and calculate price
+            for (Map<String, Object> itemMap : items) {
+                UUID productId = UUID.fromString((String) itemMap.get("productId"));
+                BigDecimal quantity = BigDecimal.valueOf(Double.parseDouble(itemMap.get("quantity").toString()));
+
+                Optional<Product> prodOpt = productRepository.findById(productId);
+                if (prodOpt.isEmpty()) {
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found: " + productId);
+                }
+
+                Product prod = prodOpt.get();
+                if (prod.getQuantityAvailable().compareTo(quantity) < 0) {
+                    return ResponseEntity.badRequest().body("Insufficient quantity for product: " + prod.getTitle());
+                }
+
+                // Decrement quantity in database
+                prod.setQuantityAvailable(prod.getQuantityAvailable().subtract(quantity));
+                if (prod.getQuantityAvailable().compareTo(BigDecimal.ZERO) == 0) {
+                    prod.setStatus("SOLD_OUT");
+                }
+                productRepository.save(prod);
+
+                BigDecimal itemCost = prod.getPricePerUnit().multiply(quantity);
+                totalAmount = totalAmount.add(itemCost);
+
+                OrderItem oi = new OrderItem();
+                oi.setId(UUID.randomUUID());
+                oi.setProductId(productId);
+                oi.setQuantity(quantity);
+                oi.setPriceAtPurchase(prod.getPricePerUnit());
+                orderItemsToSave.add(oi);
+            }
+
+            // Create Order
+            Order order = new Order();
+            order.setId(UUID.randomUUID());
+            order.setBuyerId(buyerId);
+            order.setStatus("PENDING");
+            order.setTotalAmount(totalAmount);
+            order.setDeliveryRegion(region);
+            order.setDeliveryDistrict(district);
+            order.setDeliveryMunicipality(municipality);
+            order.setDeliveryAddress(address);
+
+            Order savedOrder = orderRepository.save(order);
+
+            // Set Order ID for all order items and save
+            for (OrderItem oi : orderItemsToSave) {
+                oi.setOrderId(savedOrder.getId());
+                orderItemRepository.save(oi);
+            }
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Order placement failed: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/orders/buyer/{buyerId}")
+    public ResponseEntity<List<Order>> getBuyerOrders(@PathVariable UUID buyerId) {
+        return ResponseEntity.ok(orderRepository.findByBuyerId(buyerId));
+    }
+
+    @GetMapping("/orders/farmer/{farmerId}")
+    public ResponseEntity<List<Map<String, Object>>> getFarmerOrders(@PathVariable UUID farmerId) {
+        List<Order> allOrders = orderRepository.findAll();
+        List<Map<String, Object>> farmerOrders = new ArrayList<>();
+
+        for (Order o : allOrders) {
+            List<OrderItem> items = orderItemRepository.findByOrderId(o.getId());
+            List<Map<String, Object>> farmerItems = new ArrayList<>();
+            BigDecimal farmerSubtotal = BigDecimal.ZERO;
+
+            for (OrderItem oi : items) {
+                Optional<Product> prodOpt = productRepository.findById(oi.getProductId());
+                if (prodOpt.isPresent() && prodOpt.get().getFarmerId().equals(farmerId)) {
+                    Map<String, Object> itemDetails = new HashMap<>();
+                    itemDetails.put("productId", oi.getProductId());
+                    itemDetails.put("title", prodOpt.get().getTitle());
+                    itemDetails.put("quantity", oi.getQuantity());
+                    itemDetails.put("price", oi.getPriceAtPurchase());
+                    farmerItems.add(itemDetails);
+
+                    farmerSubtotal = farmerSubtotal.add(oi.getPriceAtPurchase().multiply(oi.getQuantity()));
+                }
+            }
+
+            if (!farmerItems.isEmpty()) {
+                Map<String, Object> orderMap = new HashMap<>();
+                orderMap.put("orderId", o.getId());
+                orderMap.put("status", o.getStatus());
+                orderMap.put("deliveryRegion", o.getDeliveryRegion());
+                orderMap.put("deliveryDistrict", o.getDeliveryDistrict());
+                orderMap.put("deliveryMunicipality", o.getDeliveryMunicipality());
+                orderMap.put("deliveryAddress", o.getDeliveryAddress());
+                orderMap.put("createdAt", o.getCreatedAt());
+                orderMap.put("items", farmerItems);
+                orderMap.put("farmerSubtotal", farmerSubtotal);
+                farmerOrders.add(orderMap);
+            }
+        }
+
+        return ResponseEntity.ok(farmerOrders);
+    }
+
+    @PostMapping("/orders/{orderId}/status")
+    public ResponseEntity<Order> updateOrderStatus(@PathVariable UUID orderId, @RequestBody Map<String, String> payload) {
+        String status = payload.get("status");
+        return orderRepository.findById(orderId).map(o -> {
+            o.setStatus(status);
+            return ResponseEntity.ok(orderRepository.save(o));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    // -----------------
+    // ADMIN PANEL MODERATION MODULE
+    // -----------------
+
+    @GetMapping("/admin/users")
+    public ResponseEntity<List<Profile>> getAdminUsers() {
+        return ResponseEntity.ok(profileRepository.findAll());
+    }
+
+    @DeleteMapping("/admin/users/{userId}")
+    public ResponseEntity<?> deleteUser(@PathVariable UUID userId) {
+        return profileRepository.findById(userId).map(u -> {
+            profileRepository.delete(u);
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/admin/products/{productId}")
+    public ResponseEntity<?> deleteProductAdmin(@PathVariable UUID productId) {
+        return productRepository.findById(productId).map(p -> {
+            productRepository.delete(p);
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/admin/equipment/{eqId}")
+    public ResponseEntity<?> deleteEquipmentAdmin(@PathVariable UUID eqId) {
+        return equipmentRepository.findById(eqId).map(e -> {
+            equipmentRepository.delete(e);
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/admin/resources/{resId}")
+    public ResponseEntity<?> deleteResourceAdmin(@PathVariable UUID resId) {
+        return resourceRepository.findById(resId).map(r -> {
+            resourceRepository.delete(r);
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/admin/posts/{postId}")
+    public ResponseEntity<?> deletePostAdmin(@PathVariable UUID postId) {
+        return postRepository.findById(postId).map(p -> {
+            postRepository.delete(p);
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     // -----------------
