@@ -154,6 +154,9 @@ public class ApiController {
             String email = payload.get("email");
             String fullName = payload.get("fullName");
             String role = payload.get("role");
+            if (role == null || (!role.equalsIgnoreCase("ADMIN") && !role.equalsIgnoreCase("FARMER"))) {
+                role = "FARMER";
+            }
             String region = payload.get("region");
             String district = payload.get("district");
             String municipality = payload.get("municipality");
@@ -174,15 +177,11 @@ public class ApiController {
     public ResponseEntity<?> login(@RequestBody Map<String, String> payload) {
         String phone = payload.get("phone");
         String password = payload.get("password");
-        String role = payload.get("role");
         
         List<Profile> profiles = profileRepository.findAll();
         for (Profile p : profiles) {
             if (p.getPhone().equals(phone)) {
                 if (p.getPassword().equals(password)) {
-                    if (role != null && !p.getRole().equalsIgnoreCase(role)) {
-                        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Incorrect role selected for this account.");
-                    }
                     return ResponseEntity.ok(p);
                 } else {
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect password. Please try again.");
@@ -196,9 +195,6 @@ public class ApiController {
             if (rajeshOpt.isPresent()) {
                 Profile rajesh = rajeshOpt.get();
                 if (rajesh.getPassword().equals(password)) {
-                    if (role != null && !rajesh.getRole().equalsIgnoreCase(role)) {
-                        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Incorrect role selected for this account.");
-                    }
                     return ResponseEntity.ok(rajesh);
                 } else {
                     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect password. Please try again.");

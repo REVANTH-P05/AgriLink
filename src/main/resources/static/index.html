@@ -643,21 +643,13 @@
             <div class="auth-form active" id="loginFormSection">
                 <form onsubmit="handleLoginSubmit(event)">
                     <div class="form-group">
-                        <label><i class="fa-solid fa-users-gear"></i> Select Login Role</label>
-                        <select id="loginRole" required>
-                            <option value="FARMER">Farmer (Seller)</option>
-                            <option value="BUYER">Buyer (Consumer/Renter)</option>
-                            <option value="ADMIN">Administrator</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
                         <label><i class="fa-solid fa-phone"></i> Registered Mobile Phone Number</label>
                         <input type="text" id="loginPhone" placeholder="e.g. 9841234567" required>
                     </div>
                     <div class="form-group">
                         <label><i class="fa-solid fa-lock"></i> Password</label>
                         <input type="password" id="loginPassword" placeholder="Enter password" required>
-                        <p style="font-size:12px; color:var(--gray); margin-top:5px;">Demo Note: Rajesh (Farmer) <b>9841234567 / rajesh123</b>, Ramesh (Farmer 2) <b>9841112222 / ramesh123</b>, Gopal (Buyer) <b>9840001111 / gopal123</b>, or Admin <b>000-000-0000 / admin123</b>.</p>
+                        <p style="font-size:12px; color:var(--gray); margin-top:5px;">Demo Note: Rajesh (Farmer) <b>9841234567 / rajesh123</b>, Ramesh (Farmer 2) <b>9841112222 / ramesh123</b>, or Admin <b>000-000-0000 / admin123</b>.</p>
                     </div>
                     <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">Login Securely</button>
                 </form>
@@ -671,18 +663,9 @@
                         <input type="text" id="signupName" placeholder="e.g. Rajesh Kumar" required>
                     </div>
                     
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Role</label>
-                            <select id="signupRole" required>
-                                <option value="FARMER">Farmer (Seller)</option>
-                                <option value="BUYER">Buyer (Consumer/Renter)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Mobile Number</label>
-                            <input type="text" id="signupPhone" placeholder="e.g. 9841234567" required>
-                        </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="text" id="signupPhone" placeholder="e.g. 9841234567" required>
                     </div>
 
                     <div class="form-group">
@@ -1163,20 +1146,17 @@
             e.preventDefault();
             const phone = document.getElementById("loginPhone").value.trim();
             const password = document.getElementById("loginPassword").value.trim();
-            const role = document.getElementById("loginRole").value;
 
             fetch(`${API_BASE}/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone: phone, password: password, role: role })
+                body: JSON.stringify({ phone: phone, password: password })
             })
             .then(res => {
                 if (res.status === 200) {
                     return res.json();
                 } else if (res.status === 401) {
                     throw new Error("Incorrect password. Please try again.");
-                } else if (res.status === 400) {
-                    throw new Error("Incorrect role selected for this account profile.");
                 } else {
                     throw new Error("User phone number not registered. Please sign up.");
                 }
@@ -1195,7 +1175,7 @@
             e.preventDefault();
             const payload = {
                 fullName: document.getElementById("signupName").value.trim(),
-                role: document.getElementById("signupRole").value,
+                role: "FARMER",
                 phone: document.getElementById("signupPhone").value.trim(),
                 password: document.getElementById("signupPassword").value.trim(),
                 region: document.getElementById("signupRegion").value.trim(),
@@ -1523,7 +1503,7 @@
                                 <p class="card-desc">${eq.description || 'No description available.'}</p>
                                 <div class="card-meta font-bold">
                                     <div class="card-price">₹${eq.rentalPricePerDay} / Day</div>
-                                    ${eq.isAvailable && currentUser.role === 'BUYER' ? 
+                                    ${eq.isAvailable && currentUser.id !== eq.farmerId && currentUser.role !== 'ADMIN' ? 
                                       `<button class="btn btn-primary" onclick="openBookingRequest('${eq.id}')" style="padding: 6px 12px; font-size:12px;">Book Now</button>` : 
                                       `<div class="card-location"><i class="fa-solid fa-circle-check" style="color:green"></i> Shared tool</div>`
                                     }
@@ -1917,30 +1897,10 @@
                         }
                         loadFarmerResourceRequests();
                         loadFarmerOrdersList();
-                    });
-            } else if (currentUser.role === 'BUYER') {
-                fetch(`${API_BASE}/dashboard/buyer/${currentUser.id}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        widgetsDiv.innerHTML = `
-                            <div class="widget">
-                                <div class="widget-info">
-                                    <h3>My Rental Requests</h3>
-                                    <p>${data.totalBookings}</p>
-                                </div>
-                                <div class="widget-icon"><i class="fa-solid fa-calendar-days"></i></div>
-                            </div>
-                            <div class="widget">
-                                <div class="widget-info">
-                                    <h3>My Resource Postings</h3>
-                                    <p>${data.totalResourcesListed}</p>
-                                </div>
-                                <div class="widget-icon"><i class="fa-solid fa-hand-holding-hand"></i></div>
-                            </div>
-                        `;
+                        
+                        // Let unified Farmer role see crop purchases and machinery booked as well
                         loadBuyerBookingList();
                         loadBuyerOrdersList();
-                        loadFarmerResourceRequests();
                     });
             } else {
                 fetch(`${API_BASE}/dashboard/admin`)
