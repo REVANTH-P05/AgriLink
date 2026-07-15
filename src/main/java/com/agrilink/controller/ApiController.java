@@ -1,0 +1,407 @@
+package com.agrilink.controller;
+
+import com.agrilink.model.*;
+import com.agrilink.repository.*;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api")
+@CrossOrigin(origins = "*") // Allow frontend requests from any origin
+public class ApiController {
+
+    @Autowired private ProfileRepository profileRepository;
+    @Autowired private ProductRepository productRepository;
+    @Autowired private ProductCategoryRepository productCategoryRepository;
+    @Autowired private EquipmentRepository equipmentRepository;
+    @Autowired private EquipmentCategoryRepository equipmentCategoryRepository;
+    @Autowired private BookingRepository bookingRepository;
+    @Autowired private ResourceRepository resourceRepository;
+    @Autowired private ResourceCategoryRepository resourceCategoryRepository;
+    @Autowired private PostRepository postRepository;
+    @Autowired private CommentRepository commentRepository;
+
+    // Seed default categories and sample listings on application startup
+    @PostConstruct
+    public void seedDatabase() {
+        if (productCategoryRepository.count() == 0) {
+            productCategoryRepository.save(new ProductCategory("Vegetables", "Fresh green leafy vegetables, tubers, and roots"));
+            productCategoryRepository.save(new ProductCategory("Fruits", "Seasonal and local fresh fruits"));
+            productCategoryRepository.save(new ProductCategory("Grains & Cereals", "Wheat, rice, barley, and maize"));
+            productCategoryRepository.save(new ProductCategory("Dairy & Poultry", "Farm fresh milk, cheese, eggs, and poultry"));
+        }
+
+        if (equipmentCategoryRepository.count() == 0) {
+            equipmentCategoryRepository.save(new EquipmentCategory("Tractors", "Heavy tractors and motor implements"));
+            equipmentCategoryRepository.save(new EquipmentCategory("Harvesting", "Harvesters, threshers, and combiners"));
+            equipmentCategoryRepository.save(new EquipmentCategory("Irrigation Tools", "Pumps, pipes, and sprinkler accessories"));
+            equipmentCategoryRepository.save(new EquipmentCategory("Hand Tools", "Spades, shovels, rakes, and manual plows"));
+        }
+
+        if (resourceCategoryRepository.count() == 0) {
+            resourceCategoryRepository.save(new ResourceCategory("Seeds", "Excess crop seeds for sowing"));
+            resourceCategoryRepository.save(new ResourceCategory("Fertilizers", "Organic compost or manure excess stock"));
+            resourceCategoryRepository.save(new ResourceCategory("Animal Feed", "Hay, grains, and dry feeds"));
+            resourceCategoryRepository.save(new ResourceCategory("Farming Advice", "Books, manuals, or training guidelines"));
+        }
+
+        // Create a default admin user if none exists
+        UUID adminId = UUID.fromString("00000000-0000-0000-0000-000000000000");
+        if (!profileRepository.existsById(adminId)) {
+            Profile admin = new Profile(adminId, "AgriLink Admin", "ADMIN", "Central", "District 1", "City Center", "Admin Office", "000-000-0000");
+            profileRepository.save(admin);
+        }
+
+        // Create a default farmer user for initial demo
+        UUID farmerId = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        if (!profileRepository.existsById(farmerId)) {
+            Profile farmer = new Profile(farmerId, "Rajesh Kumar", "FARMER", "North Region", "Lalitpur", "Godawari", "Saraswati Farm, Ward 4", "9841234567");
+            profileRepository.save(farmer);
+
+            // Seed sample products
+            Product p1 = new Product();
+            p1.setFarmerId(farmerId);
+            p1.setCategoryId(1); // Vegetables
+            p1.setTitle("Organic Red Potatoes");
+            p1.setDescription("Freshly dug sweet red potatoes. Clean and sorted. Minimum order 50kg.");
+            p1.setPricePerUnit(BigDecimal.valueOf(1.20));
+            p1.setUnit("KG");
+            p1.setQuantityAvailable(BigDecimal.valueOf(1500));
+            p1.setImageUrl("https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500&q=80");
+            productRepository.save(p1);
+
+            Product p2 = new Product();
+            p2.setFarmerId(farmerId);
+            p2.setCategoryId(3); // Grains & Cereals
+            p2.setTitle("Premium Basmati Rice");
+            p2.setDescription("Long grain aromatic basmati rice, aged 1 year. Packaging in 25kg bags.");
+            p2.setPricePerUnit(BigDecimal.valueOf(2.50));
+            p2.setUnit("KG");
+            p2.setQuantityAvailable(BigDecimal.valueOf(5000));
+            p2.setImageUrl("https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&q=80");
+            productRepository.save(p2);
+
+            // Seed sample equipment
+            Equipment eq1 = new Equipment();
+            eq1.setFarmerId(farmerId);
+            eq1.setCategoryId(1); // Tractors
+            eq1.setName("John Deere Tractor 5050D");
+            eq1.setDescription("50 HP tractor in excellent condition. Available with driver option for local farms.");
+            eq1.setRentalPricePerDay(BigDecimal.valueOf(45.00));
+            eq1.setImageUrl("https://images.unsplash.com/photo-1592919505780-303950717480?w=500&q=80");
+            eq1.setIsAvailable(true);
+            equipmentRepository.save(eq1);
+
+            // Seed sample community post
+            Post post = new Post();
+            post.setUserId(farmerId);
+            post.setTitle("Best organic fertilizer for tomato farming?");
+            post.setContent("Hello fellow farmers, I am expanding my tomato crop this season and looking to go 100% organic. Which composting techniques or animal manure blends have given you the best yields? Appreciate any tips!");
+            post.setCategory("Crop Advice");
+            post.setLikesCount(3);
+            post = postRepository.save(post);
+
+            Comment comment = new Comment();
+            comment.setPostId(post.getId());
+            comment.setUserId(adminId);
+            comment.setContent("Welcome Rajesh! Vermicomposting combined with well-rotted chicken manure works wonders for tomatoes. They need high nitrogen in early growth, followed by potassium during fruit set.");
+            commentRepository.save(comment);
+        }
+    }
+
+    // -----------------
+    // AUTH & PROFILES MODULE
+    // -----------------
+
+    @PostMapping("/auth/register")
+    public ResponseEntity<?> register(@RequestBody Map<String, String> payload) {
+        try {
+            String email = payload.get("email");
+            String fullName = payload.get("fullName");
+            String role = payload.get("role");
+            String region = payload.get("region");
+            String district = payload.get("district");
+            String municipality = payload.get("municipality");
+            String addressDetails = payload.get("addressDetails");
+            String phone = payload.get("phone");
+
+            UUID userId = UUID.randomUUID(); // Mock user ID (in Supabase this maps to auth.uid())
+            Profile profile = new Profile(userId, fullName, role, region, district, municipality, addressDetails, phone);
+            Profile saved = profileRepository.save(profile);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Registration failed: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/auth/login")
+    public ResponseEntity<?> login(@RequestBody Map<String, String> payload) {
+        String phone = payload.get("phone");
+        List<Profile> profiles = profileRepository.findAll();
+        for (Profile p : profiles) {
+            if (p.getPhone().equals(phone)) {
+                return ResponseEntity.ok(p);
+            }
+        }
+        // Fallback: IfRajesh Kumar phone is searched, return his profile
+        if (phone != null && phone.contains("98412")) {
+            Optional<Profile> rajesh = profileRepository.findById(UUID.fromString("11111111-1111-1111-1111-111111111111"));
+            if (rajesh.isPresent()) return ResponseEntity.ok(rajesh.get());
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not registered. Please sign up.");
+    }
+
+    @GetMapping("/profiles/{id}")
+    public ResponseEntity<Profile> getProfile(@PathVariable UUID id) {
+        return profileRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/profiles")
+    public ResponseEntity<Profile> updateProfile(@RequestBody Profile profile) {
+        if (!profileRepository.existsById(profile.getId())) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(profileRepository.save(profile));
+    }
+
+    // -----------------
+    // MARKETPLACE (PRODUCTS) MODULE
+    // -----------------
+
+    @GetMapping("/products")
+    public ResponseEntity<List<Product>> getProducts() {
+        return ResponseEntity.ok(productRepository.findAll());
+    }
+
+    @GetMapping("/products/categories")
+    public ResponseEntity<List<ProductCategory>> getProductCategories() {
+        return ResponseEntity.ok(productCategoryRepository.findAll());
+    }
+
+    @PostMapping("/products")
+    public ResponseEntity<Product> addProduct(@RequestBody Product product) {
+        product.setId(UUID.randomUUID());
+        return ResponseEntity.status(HttpStatus.CREATED).body(productRepository.save(product));
+    }
+
+    @PutMapping("/products/{id}")
+    public ResponseEntity<Product> updateProduct(@PathVariable UUID id, @RequestBody Product productDetails) {
+        return productRepository.findById(id).map(p -> {
+            p.setTitle(productDetails.getTitle());
+            p.setDescription(productDetails.getDescription());
+            p.setPricePerUnit(productDetails.getPricePerUnit());
+            p.setQuantityAvailable(productDetails.getQuantityAvailable());
+            p.setUnit(productDetails.getUnit());
+            p.setCategoryId(productDetails.getCategoryId());
+            p.setStatus(productDetails.getStatus());
+            p.setImageUrl(productDetails.getImageUrl());
+            return ResponseEntity.ok(productRepository.save(p));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/products/{id}")
+    public ResponseEntity<?> deleteProduct(@PathVariable UUID id) {
+        return productRepository.findById(id).map(p -> {
+            productRepository.delete(p);
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    // -----------------
+    // EQUIPMENT SHARING MODULE
+    // -----------------
+
+    @GetMapping("/equipment")
+    public ResponseEntity<List<Equipment>> getEquipment() {
+        return ResponseEntity.ok(equipmentRepository.findAll());
+    }
+
+    @GetMapping("/equipment/categories")
+    public ResponseEntity<List<EquipmentCategory>> getEquipmentCategories() {
+        return ResponseEntity.ok(equipmentCategoryRepository.findAll());
+    }
+
+    @PostMapping("/equipment")
+    public ResponseEntity<Equipment> addEquipment(@RequestBody Equipment equipment) {
+        equipment.setId(UUID.randomUUID());
+        return ResponseEntity.status(HttpStatus.CREATED).body(equipmentRepository.save(equipment));
+    }
+
+    @PostMapping("/equipment/book")
+    public ResponseEntity<Booking> bookEquipment(@RequestBody Booking booking) {
+        booking.setId(UUID.randomUUID());
+        booking.setStatus("PENDING");
+
+        // Calculate total amount
+        Optional<Equipment> eqOpt = equipmentRepository.findById(booking.getEquipmentId());
+        if (eqOpt.isPresent()) {
+            Equipment eq = eqOpt.get();
+            long days = java.time.temporal.ChronoUnit.DAYS.between(booking.getStartDate(), booking.getEndDate());
+            if (days <= 0) days = 1;
+            booking.setTotalAmount(eq.getRentalPricePerDay().multiply(BigDecimal.valueOf(days)));
+        } else {
+            booking.setTotalAmount(BigDecimal.ZERO);
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(bookingRepository.save(booking));
+    }
+
+    @GetMapping("/equipment/bookings/buyer/{buyerId}")
+    public ResponseEntity<List<Booking>> getBuyerBookings(@PathVariable UUID buyerId) {
+        return ResponseEntity.ok(bookingRepository.findByBuyerId(buyerId));
+    }
+
+    @GetMapping("/equipment/bookings/farmer/{farmerId}")
+    public ResponseEntity<List<Booking>> getFarmerBookings(@PathVariable UUID farmerId) {
+        List<Booking> allBookings = bookingRepository.findAll();
+        List<Booking> farmerBookings = new ArrayList<>();
+        for (Booking b : allBookings) {
+            Optional<Equipment> eq = equipmentRepository.findById(b.getEquipmentId());
+            if (eq.isPresent() && eq.get().getFarmerId().equals(farmerId)) {
+                farmerBookings.add(b);
+            }
+        }
+        return ResponseEntity.ok(farmerBookings);
+    }
+
+    @PostMapping("/equipment/bookings/{bookingId}/status")
+    public ResponseEntity<Booking> updateBookingStatus(@PathVariable UUID bookingId, @RequestBody Map<String, String> payload) {
+        String status = payload.get("status");
+        return bookingRepository.findById(bookingId).map(b -> {
+            b.setStatus(status);
+            bookingRepository.save(b);
+
+            // If booking is accepted, update equipment availability
+            if ("ACCEPTED".equalsIgnoreCase(status)) {
+                equipmentRepository.findById(b.getEquipmentId()).ifPresent(eq -> {
+                    eq.setIsAvailable(false);
+                    equipmentRepository.save(eq);
+                });
+            } else if ("COMPLETED".equalsIgnoreCase(status) || "REJECTED".equalsIgnoreCase(status)) {
+                equipmentRepository.findById(b.getEquipmentId()).ifPresent(eq -> {
+                    eq.setIsAvailable(true);
+                    equipmentRepository.save(eq);
+                });
+            }
+            return ResponseEntity.ok(b);
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    // -----------------
+    // RESOURCE EXCHANGE MODULE
+    // -----------------
+
+    @GetMapping("/resources")
+    public ResponseEntity<List<Resource>> getResources() {
+        return ResponseEntity.ok(resourceRepository.findAll());
+    }
+
+    @GetMapping("/resources/categories")
+    public ResponseEntity<List<ResourceCategory>> getResourceCategories() {
+        return ResponseEntity.ok(resourceCategoryRepository.findAll());
+    }
+
+    @PostMapping("/resources")
+    public ResponseEntity<Resource> addResource(@RequestBody Resource resource) {
+        resource.setId(UUID.randomUUID());
+        return ResponseEntity.status(HttpStatus.CREATED).body(resourceRepository.save(resource));
+    }
+
+    // -----------------
+    // COMMUNITY MODULE
+    // -----------------
+
+    @GetMapping("/posts")
+    public ResponseEntity<List<Post>> getPosts() {
+        List<Post> posts = postRepository.findAll();
+        posts.sort((p1, p2) -> p2.getCreatedAt().compareTo(p1.getCreatedAt())); // Descending order
+        return ResponseEntity.ok(posts);
+    }
+
+    @PostMapping("/posts")
+    public ResponseEntity<Post> createPost(@RequestBody Post post) {
+        post.setId(UUID.randomUUID());
+        post.setLikesCount(0);
+        return ResponseEntity.status(HttpStatus.CREATED).body(postRepository.save(post));
+    }
+
+    @GetMapping("/posts/{postId}/comments")
+    public ResponseEntity<List<Comment>> getComments(@PathVariable UUID postId) {
+        return ResponseEntity.ok(commentRepository.findByPostId(postId));
+    }
+
+    @PostMapping("/posts/{postId}/comments")
+    public ResponseEntity<Comment> addComment(@PathVariable UUID postId, @RequestBody Comment comment) {
+        comment.setId(UUID.randomUUID());
+        comment.setPostId(postId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(commentRepository.save(comment));
+    }
+
+    @PostMapping("/posts/{postId}/like")
+    public ResponseEntity<Post> likePost(@PathVariable UUID postId) {
+        return postRepository.findById(postId).map(p -> {
+            p.setLikesCount(p.getLikesCount() + 1);
+            return ResponseEntity.ok(postRepository.save(p));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    // -----------------
+    // DASHBOARD SERVICES
+    // -----------------
+
+    @GetMapping("/dashboard/farmer/{farmerId}")
+    public ResponseEntity<?> getFarmerDashboard(@PathVariable UUID farmerId) {
+        Map<String, Object> stats = new HashMap<>();
+        long products = productRepository.findByFarmerId(farmerId).size();
+        long equipment = equipmentRepository.findByFarmerId(farmerId).size();
+        
+        List<Booking> farmerBookings = new ArrayList<>();
+        long pendingBookings = 0;
+        for (Booking b : bookingRepository.findAll()) {
+            Optional<Equipment> eq = equipmentRepository.findById(b.getEquipmentId());
+            if (eq.isPresent() && eq.get().getFarmerId().equals(farmerId)) {
+                farmerBookings.add(b);
+                if ("PENDING".equalsIgnoreCase(b.getStatus())) {
+                    pendingBookings++;
+                }
+            }
+        }
+
+        stats.put("totalProducts", products);
+        stats.put("totalEquipment", equipment);
+        stats.put("totalBookings", farmerBookings.size());
+        stats.put("pendingBookings", pendingBookings);
+        return ResponseEntity.ok(stats);
+    }
+
+    @GetMapping("/dashboard/buyer/{buyerId}")
+    public ResponseEntity<?> getBuyerDashboard(@PathVariable UUID buyerId) {
+        Map<String, Object> stats = new HashMap<>();
+        long bookings = bookingRepository.findByBuyerId(buyerId).size();
+        long resources = resourceRepository.findByUserId(buyerId).size();
+
+        stats.put("totalBookings", bookings);
+        stats.put("totalResourcesListed", resources);
+        return ResponseEntity.ok(stats);
+    }
+
+    @GetMapping("/dashboard/admin")
+    public ResponseEntity<?> getAdminDashboard() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalUsers", profileRepository.count());
+        stats.put("totalProducts", productRepository.count());
+        stats.put("totalEquipment", equipmentRepository.count());
+        stats.put("totalResources", resourceRepository.count());
+        stats.put("totalPosts", postRepository.count());
+        return ResponseEntity.ok(stats);
+    }
+}
