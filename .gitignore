@@ -8,3 +8,6 @@ target/
 *.ipr
 *.iws
 .DS_Store
+.maven/
+restart_server.py
+server.log

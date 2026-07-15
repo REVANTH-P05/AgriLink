@@ -1619,7 +1619,7 @@
                         
                         let actionButtonHtml = "";
                         // If current logged user is not the owner
-                        if (currentUser.id !== r.userId && currentUser.role === 'BUYER') {
+                        if (currentUser.id !== r.userId && currentUser.role !== 'ADMIN') {
                             if (r.status === 'PENDING' && !r.requesterId) {
                                 const actionText = isBarter ? "Request Barter Exchange" : "Adopt / Request Donation";
                                 actionButtonHtml = `
@@ -1940,6 +1940,7 @@
                         `;
                         loadBuyerBookingList();
                         loadBuyerOrdersList();
+                        loadFarmerResourceRequests();
                     });
             } else {
                 fetch(`${API_BASE}/dashboard/admin`)
