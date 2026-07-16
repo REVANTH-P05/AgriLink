@@ -254,8 +254,7 @@ AgriLink is deployed using Railway cloud infrastructure.
 
 Live Application:
 
-https://agrilink-production-a31a.up.railway.app/
-
+https://agrilink-production-agri.up.railway.app/
 ---
 
 
